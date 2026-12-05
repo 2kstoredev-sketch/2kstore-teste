@@ -44,6 +44,13 @@ async function enviarNfseAcbr(reg) {
   tabNfse().salvar({id:reg.id, status:'emitida', numeroNota:g('NumeroNFSe'), codigoVerificacao:g('CodigoVerificacao'), link:g('Link'), resposta:txt.slice(0, 1500)}); aviso('NFS-e emitida' + (g('NumeroNFSe') ? ' nº ' + g('NumeroNFSe') : '') + '.');
  } catch (e) { if (e instanceof ErroOperacao) throw e; tabNfse().salvar({id:reg.id, status:'erro', motivo:e.message}); throw new ErroOperacao(e.message); }
 }
+// Duplicar: cria um rascunho novo com tomador, discriminação, valor e alíquota da NFS-e escolhida,
+// sem o vínculo com a OS original — é uma nota nova, pronta para conferir e enviar.
+function duplicarNfse(r) {
+ const novo = tabNfse().salvar({osId:'', vendaId:'', numeroRps:tabNfse().todos().reduce((m, n) => Math.max(m, Number(n.numeroRps) || 0), 0) + 1, status:'rascunho', modo:r.modo, tomador:r.tomador, tomadorDoc:r.tomadorDoc, tomadorId:r.tomadorId ?? '', tomadorFone:r.tomadorFone ?? '', discriminacao:r.discriminacao, valor:r.valor, aliquota:r.aliquota, emDia:hoje(), osNumero:''});
+ aviso(`NFS-e duplicada como RPS ${novo.numeroRps} (rascunho). Confira os dados e envie quando estiver pronta.`);
+ telaNfse();
+}
 function registrarNfseManual(id) {
  const r = tabNfse().porId(id);
  abrirForm({titulo:'Registrar NFS-e emitida no portal', aviso:'Depois de emitir no Emissor Nacional (nfse.gov.br) ou no portal da prefeitura, informe os dados da nota.', ok:'Registrar',
@@ -59,9 +66,9 @@ function telaNfse() {
  const l = tabNfse().todos().sort((a, b) => (b.numeroRps || 0) - (a.numeroRps || 0));
  tela.innerHTML = cabecalho(ic.notas, [['Ordem de serviço', '#os'], ['NFS-e']]) + `<div class="acoes" style="margin-bottom:10px"><a class="botao" href="#os/nfse-config">Configurar NFS-e</a></div><p class="muted">NFS-e é a nota dos <b>serviços</b>. Peças vendidas saem em nota de produto. Município e Simples Nacional definem se a emissão é pelo Emissor Nacional ou pelo portal da prefeitura.</p>
  <div class="tabela-area"><table><thead><tr><th>RPS</th><th>OS</th><th>Tomador</th><th class="num">Valor</th><th>Situação</th><th>Nota</th><th></th></tr></thead><tbody>${l.map(r => `<tr><td>${esc(r.numeroRps)}</td><td>${esc(r.osNumero || '')}</td><td>${esc(r.tomador)}</td><td class="num">${brl(r.valor)}</td><td><span style="background:${nfseSt[r.status][1]};color:#fff;border-radius:99px;padding:2px 10px">${nfseSt[r.status][0]}</span></td><td>${esc(r.numeroNota || '')}</td>
-  <td class="acoes"><button class="botao" data-a="esp" data-i="${esc(r.id)}">${r.status === 'emitida' ? 'Ver NFS-e' : 'Espelho'}</button>${r.status === 'rascunho' && r.modo === 'portal' ? `<button class="botao" data-a="reg" data-i="${esc(r.id)}">Registrar nota emitida</button>` : ''}${r.status === 'rascunho' && r.modo === 'acbr' || r.status === 'erro' ? `<button class="botao" data-a="env" data-i="${esc(r.id)}">Enviar</button>` : ''}${r.status !== 'cancelada' ? `<button class="botao" data-a="can" data-i="${esc(r.id)}">Cancelar</button>` : ''}${r.status === 'erro' ? `<button class="botao" data-a="cp" data-i="${esc(r.id)}">Copiar erro</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhuma NFS-e ainda. Abra uma OS entregue e use o botão NFS-e.</td></tr>'}</tbody></table></div>`;
+  <td class="acoes"><button class="botao" data-a="esp" data-i="${esc(r.id)}">${r.status === 'emitida' ? 'Ver NFS-e' : 'Espelho'}</button><button class="botao" data-a="dup" data-i="${esc(r.id)}">Duplicar</button>${r.status === 'rascunho' && r.modo === 'portal' ? `<button class="botao" data-a="reg" data-i="${esc(r.id)}">Registrar nota emitida</button>` : ''}${r.status === 'rascunho' && r.modo === 'acbr' || r.status === 'erro' ? `<button class="botao" data-a="env" data-i="${esc(r.id)}">Enviar</button>` : ''}${r.status !== 'cancelada' ? `<button class="botao" data-a="can" data-i="${esc(r.id)}">Cancelar</button>` : ''}${r.status === 'erro' ? `<button class="botao" data-a="cp" data-i="${esc(r.id)}">Copiar erro</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhuma NFS-e ainda. Abra uma OS entregue e use o botão NFS-e.</td></tr>'}</tbody></table></div>`;
  tela.onclick = async e => { const b = e.target.closest('[data-a]'); if (!b || !tela.contains(b)) return; const r = tabNfse().porId(b.dataset.i);
-  try { if (b.dataset.a === 'esp') verNfse(r); else if (b.dataset.a === 'reg') registrarNfseManual(r.id); else if (b.dataset.a === 'can') await cancelarNfse(r.id);
+  try { if (b.dataset.a === 'esp') verNfse(r); else if (b.dataset.a === 'dup') duplicarNfse(r); else if (b.dataset.a === 'reg') registrarNfseManual(r.id); else if (b.dataset.a === 'can') await cancelarNfse(r.id);
    else if (b.dataset.a === 'env') { await enviarNfseAcbr(r); telaNfse(); } else if (b.dataset.a === 'cp') copiarTexto(`${dadosSistema()}\n\nErro NFS-e RPS ${r.numeroRps}:\n${r.motivo}\n\nDados:\n${textoEspelho(r)}`, 'Erro copiado.'); } catch (x) { tratarErro('nfse', x); if (!(x instanceof ErroOperacao)) telaNfse(); } };
 }
 function telaNfseConfig() {

@@ -235,6 +235,8 @@ dialog h2{margin:0 0 18px;font-size:19px}
 label{display:flex;flex-direction:column;gap:6px;color:var(--suave);font-size:13px}
 label input,label select{background:var(--fundo);border:1px solid var(--borda);border-radius:var(--raio);padding:11px 13px;color:var(--texto);font-size:15px}
 label input[aria-invalid=true]{border-color:var(--erro)}
+.cfg-busca{display:flex;gap:8px}
+.cfg-busca input{flex:1;min-width:0}
 .erro{color:var(--erro);min-height:0}
 .rodape-dlg{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
 .ajustes{display:flex;flex-direction:column;gap:12px;margin:14px 0 30px}

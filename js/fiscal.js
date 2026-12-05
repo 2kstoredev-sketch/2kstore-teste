@@ -65,7 +65,7 @@ const limpaNfe = t => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').r
 // Devolve a lista de pendências que impediriam a emissão. Cada uma diz onde corrigir.
 function pendenciasFiscais({modelo, itens, dest, pagamentos}) {
  const l = fiscalLoja(), e = [];
- if (!validaCnpj(l.cnpj)) e.push('Configurações › Loja › Pessoal: CNPJ inválido ou vazio.');
+ if (!validaCnpj(l.cnpj) && !validaCpf(l.cnpj)) e.push('Configurações › Loja › Pessoal: CPF/CNPJ inválido ou vazio.');
  if (!soDigitos(l.ie)) e.push('Configurações › Loja › Pessoal: informe a inscrição estadual.');
  for (const [k, r] of [['razao', 'razão social'], ['endereco', 'endereço'], ['numero', 'número'], ['bairro', 'bairro'], ['cidade', 'cidade'], ['cep', 'CEP'], ['uf', 'estado']]) if (!String(l[k] ?? '').trim()) e.push(`Configurações › Loja › Geral: informe ${r}.`);
  if (!l.ibge || soDigitos(l.ibge).length !== 7) e.push('Configurações › Loja › Geral: falta o código IBGE do município (use Notas fiscais › Configuração fiscal › Buscar código IBGE).');
@@ -314,6 +314,26 @@ function escolherPrevendaNota() {
    if (it.some(i => !i.produto)) throw new Error('Algum produto desta pré-venda não existe mais no cadastro.');
    preencherItensNota(it); preencherDestNota(s.venda?.cliente?.nome, s.venda?.cliente?.doc); marcarOrigem({tipo:'prevenda', id:s.id, rotulo:'Pré-venda de ' + dataHoraBr(s.data)}); return 'Pré-venda importada.'; }});
 }
+// Duplicar: abre uma nota nova já carregada com os itens da nota escolhida (e, na NF-e, com o destinatário,
+// a natureza da operação e a forma de pagamento), pronta para ajustar e emitir. A cópia não herda venda nem
+// pré-venda da original: é uma emissão nova, com número novo.
+function duplicarNota(n, depois) {
+ if (!n) return;
+ abrirEmissao(n.modelo, depois);
+ const itens = (n.itens ?? []).map(i => ({produto:porIdProduto(i.produtoId), qtd:i.qtd, preco:i.preco, desconto:i.desconto || 0, outros:i.outros || 0})), prontos = itens.filter(i => i.produto);
+ preencherItensNota(prontos);
+ const f = el('formNota').elements;
+ if (n.modelo === 55) {
+  preencherDestNota(n.destinatario, n.documento);
+  // O que a nota original guardou completa o que o cadastro do cliente não tem.
+  if (n.dest) for (const campo of ['cep', 'cidade', 'uf', 'ibge']) if (!f['d_' + campo].value && n.dest[campo]) f['d_' + campo].value = n.dest[campo];
+  if (n.natOp) f.natOp.value = n.natOp;
+ } else if (n.documento) { f.d_documento.value = n.documento; if (n.destinatario) f.d_nome.value = n.destinatario; }
+ const forma = formaTexto(n.pagamentos?.[0]?.forma);
+ if (forma && [...el('nfForma').options].some(o => o.text === forma || o.value === forma)) el('nfForma').value = forma;
+ totalNota();
+ if (itens.length !== prontos.length) aviso(`${itens.length - prontos.length} produto(s) da nota ${n.numero} não estão mais no cadastro e ficaram de fora. Confira os itens antes de emitir.`, true);
+}
 function abrirEmissao(modelo, depois) {
  nfModelo = modelo; nfRecarregar = depois; const f = el('formNota');
  el('nfTitulo').textContent = modelo === 55 ? 'Emitir NF-e (modelo 55)' : 'Emitir NFC-e (modelo 65)';
@@ -354,6 +374,7 @@ function telaNotasFiscais() {
   resumo:l2 => `${l2.length} nota(s)`,
   botoes:[{id:'nfe', rotulo:'Emitir NF-e', icone:'novo', primario:true, fn:(id, rec) => abrirEmissao(55, rec)}, {id:'nfce', rotulo:'Emitir NFC-e', icone:'novo', fn:(id, rec) => abrirEmissao(65, rec)},
    {id:'cons', rotulo:'Consultar', icone:'alterar', selecao:true, fn:async (id, rec) => { try { const r = await consultarNota(tabela('notasFiscais').porId(id)); aviso(`${r.cstat} ${r.motivo}`); rec(); } catch (e) { aviso(e.message, true); } }},
+   {id:'dup', rotulo:'Duplicar', icone:'duplicar', selecao:true, fn:(id, rec) => duplicarNota(tabela('notasFiscais').porId(id), rec)},
    {id:'canc', rotulo:'Cancelar nota', icone:'cancelar', selecao:true, fn:(id, rec) => abrirCancelamento(tabela('notasFiscais').porId(id), rec)},
    {id:'cce', rotulo:'Carta de correção', icone:'alterar', selecao:true, fn:(id, rec) => abrirCartaCorrecao(tabela('notasFiscais').porId(id), rec)},
    {id:'inut', rotulo:'Inutilizar números', icone:'cancelar', fn:(id, rec) => abrirInutilizacao(rec)},
@@ -412,6 +433,24 @@ if (!rotas['notas-fiscais'].itens.includes('notas-fiscais/configuracao')) rotas[
 (function () {
  const loja = cfgSpecs.loja, pessoal = loja.tabs.find(t => t.n === 'Pessoal'), reg = pessoal.campos.find(c => c.n === 'regime');
  reg.op = ['MEI (Simples Nacional)', 'Simples Nacional', 'Simples Nacional - excesso de sublimite', 'Lucro Presumido', 'Lucro Real']; reg.p = 'Simples Nacional';
+ // Documento da loja: CPF ou CNPJ (tem cliente que não emite nota e cadastra a loja com CPF), com máscara dos dois
+ // tamanhos e o botão Buscar, que usa a mesma consulta de CNPJ dos cadastros de clientes e fornecedores
+ // (razão social, nome fantasia, endereço, IBGE, telefone, e-mail e a inscrição estadual).
+ const docLoja = pessoal.campos.find(c => c.n === 'cnpj');
+ if (docLoja && !docLoja.busca) {
+  docLoja.r = 'CPF/CNPJ'; docLoja.doc = true; docLoja.busca = true;
+  docLoja.buscar = async form => {
+   if (soDigitos(form.elements.cnpj.value).length === 11) { aviso('A busca automática é só para CNPJ. Para CPF, preencha os dados à mão.', true); return; }
+   try {
+    const d = await consultarCnpj(form.elements.cnpj.value);
+    preencherForm(form, {razao:'razao', fantasia:'fantasia', ie:'ie', cep:'cep', endereco:'logradouro', numero:'numero', complemento:'complemento', bairro:'bairro', cidade:'cidade', uf:'uf', ibge:'ibge', codMunicipio:'ibge', telefone:'telefone', email:'email'}, d);
+    const ibgeEl = form.elements.ibge;
+    if (ibgeEl && !ibgeEl.value && d.cidade) { const cod = await codigoIbge(d.cidade, d.uf).catch(() => ''); if (cod) { ibgeEl.value = cod; if (form.elements.codMunicipio) form.elements.codMunicipio.value = cod; } }
+    if (form.elements.juridica) form.elements.juridica.checked = true;
+    aviso(`Dados da Receita preenchidos${d.ie ? ' · IE ' + d.ie : ' · a consulta não trouxe a inscrição estadual: confira o campo da IE'}${d.situacao ? ' · situação: ' + d.situacao : ''}. Confira antes de salvar.`);
+   } catch (e) { aviso(e.message, true); }
+  };
+ }
  if (!loja.tabs.some(t => t.n === 'Reforma tributária')) {
   const fiscal = loja.tabs.find(t => t.n === 'Documentos fiscais');
   if (!fiscal.campos.some(c => c.n === 'ibge')) fiscal.campos.push(CF.txt('ibge', 'Código IBGE do município (7 números)'));

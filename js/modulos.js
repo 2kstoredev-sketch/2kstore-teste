@@ -232,6 +232,12 @@ const dlgConfig = document.createElement('dialog');
 dlgConfig.className = 'janela'; dlgConfig.id = 'dlgConfig';
 document.body.append(dlgConfig);
 const br2 = v => Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+// Máscara de documento conforme a quantidade de números: até 11 vira CPF (000.000.000-00), acima vira CNPJ (00.000.000/0000-00).
+function mascaraCpfCnpj(v) {
+ const d = soDigitos(v).slice(0, 14);
+ if (d.length <= 11) return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+ return d.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+}
 function campoCfg(c, v) {
  const nome = `name="${c.n}"`;
  if (c.t === 'chk') return `<label class="chave"><input type="checkbox" ${nome} ${v ? 'checked' : ''}><span class="trilho"></span>${esc(c.r)}</label>`;
@@ -239,7 +245,8 @@ function campoCfg(c, v) {
  if (c.t === 'sel') return `<label>${esc(c.r)}<select ${nome}>${(typeof c.op === 'function' ? c.op() : c.op).map(o => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`; }).join('')}</select></label>`;
  if (c.t === 'area') return `<label class="larga">${esc(c.r)}<textarea ${nome} rows="3" maxlength="400">${esc(v)}</textarea></label>`;
  if (c.t === 'img') return `<div class="larga cfg-img"><span>${esc(c.r)}</span><img alt="" data-prev="${c.n}" ${v ? `src="${esc(v)}"` : 'hidden'}><input type="hidden" ${nome} value="${esc(v)}"><input type="file" accept="image/*" data-arq="${c.n}"> <button type="button" data-limpar="${c.n}">Remover</button></div>`;
- return `<label class="${c.t === 'txt' ? '' : ''}">${esc(c.r)}<input ${nome} type="${c.t === 'secreto' ? 'password' : 'text'}" autocomplete="off" value="${esc(v)}"></label>`;
+ const entrada = `<input ${nome} type="${c.t === 'secreto' ? 'password' : 'text'}" autocomplete="off" value="${esc(v)}"${c.doc ? ' data-doc="1" inputmode="numeric" maxlength="18"' : ''}>`;
+ return `<label>${esc(c.r)}${c.busca ? `<span class="cfg-busca">${entrada}<button type="button" class="btn-barra" data-busca="${c.n}"><span>Buscar</span></button></span>` : entrada}</label>`;
 }
 function abrirConfig(id) {
  const spec = cfgSpecs[id], val = cfgLer(id), todos = [];
@@ -258,6 +265,8 @@ function abrirConfig(id) {
   const l = new FileReader(); l.onload = () => { form.elements[inp.dataset.arq].value = l.result; const p = form.querySelector(`[data-prev="${inp.dataset.arq}"]`); p.src = l.result; p.hidden = false; }; l.readAsDataURL(arq);
  });
  form.querySelectorAll('[data-limpar]').forEach(b => b.onclick = () => { form.elements[b.dataset.limpar].value = ''; form.querySelector(`[data-prev="${b.dataset.limpar}"]`).hidden = true; });
+ form.querySelectorAll('[data-doc]').forEach(i => i.addEventListener('input', () => { i.value = mascaraCpfCnpj(i.value); }));
+ form.querySelectorAll('[data-busca]').forEach(b => b.onclick = () => { const c = todos.find(x => x.n === b.dataset.busca); if (typeof c?.buscar === 'function') seguro('buscar-' + c.n, () => c.buscar(form)); });
  el('cfgCancelar').onclick = () => dlgConfig.close();
  form.onsubmit = e => {
   e.preventDefault();

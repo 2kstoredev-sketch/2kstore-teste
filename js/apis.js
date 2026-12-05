@@ -1,7 +1,7 @@
 'use strict';
 // Consultas a APIs públicas e gratuitas (sem chave). Todas rodam no navegador do usuário, com tempo limite, cache local
 // e uma segunda fonte quando a primeira falha. Sem internet, o sistema continua funcionando: o usuário digita à mão.
-//   CNPJ:       BrasilAPI (brasilapi.com.br)  → reserva: CNPJá aberta (open.cnpja.com)
+//   CNPJ:       BrasilAPI (brasilapi.com.br)  → reserva: CNPJá aberta (open.cnpja.com); a inscrição estadual vem da CNPJ.ws (publica.cnpj.ws)
 //   CEP:        BrasilAPI CEP v2              → reserva: ViaCEP (traz o código IBGE do município)
 //   Município:  IBGE Localidades (servicodados.ibge.gov.br) → código IBGE de 7 dígitos exigido na nota fiscal
 //   NCM:        BrasilAPI (já usada no cadastro de produto)
@@ -44,12 +44,15 @@ function validaCpf(c) {
 async function consultarCnpj(cnpj) {
  cnpj = soDigitos(cnpj);
  if (!validaCnpj(cnpj)) throw new Error('CNPJ inválido. Confira os 14 números.');
- const guardado = apiCache.ler('cnpj.' + cnpj); if (guardado) return guardado;
+ const guardado = apiCache.ler('cnpj.' + cnpj); if (guardado?.ie) return guardado; // cache antigo, sem IE, é buscado de novo
  const d = await primeiraFonte([
-  async () => { const j = await buscarJson('https://brasilapi.com.br/api/cnpj/v1/' + cnpj); return j && {razao:limpaTxt(j.razao_social), fantasia:limpaTxt(j.nome_fantasia), cep:soDigitos(j.cep), logradouro:limpaTxt(`${j.descricao_tipo_de_logradouro ?? ''} ${j.logradouro ?? ''}`), numero:limpaTxt(j.numero), complemento:limpaTxt(j.complemento), bairro:limpaTxt(j.bairro), cidade:limpaTxt(j.municipio), uf:limpaTxt(j.uf), ibge:soDigitos(j.codigo_municipio_ibge ?? ''), telefone:soDigitos(j.ddd_telefone_1 ?? ''), email:limpaTxt(j.email), situacao:limpaTxt(j.descricao_situacao_cadastral)}; },
-  async () => { const j = await buscarJson('https://open.cnpja.com/office/' + cnpj); return j && {razao:limpaTxt(j.company?.name), fantasia:limpaTxt(j.alias), cep:soDigitos(j.address?.zip), logradouro:limpaTxt(j.address?.street), numero:limpaTxt(j.address?.number), complemento:limpaTxt(j.address?.details), bairro:limpaTxt(j.address?.district), cidade:limpaTxt(j.address?.city), uf:limpaTxt(j.address?.state), ibge:soDigitos(j.address?.municipality ?? ''), telefone:soDigitos(`${j.phones?.[0]?.area ?? ''}${j.phones?.[0]?.number ?? ''}`), email:limpaTxt(j.emails?.[0]?.address), situacao:limpaTxt(j.status?.text)}; }
+  async () => { const j = await buscarJson('https://brasilapi.com.br/api/cnpj/v1/' + cnpj); return j && {razao:limpaTxt(j.razao_social), fantasia:limpaTxt(j.nome_fantasia), cep:soDigitos(j.cep), logradouro:limpaTxt(`${j.descricao_tipo_de_logradouro ?? ''} ${j.logradouro ?? ''}`), numero:limpaTxt(j.numero), complemento:limpaTxt(j.complemento), bairro:limpaTxt(j.bairro), cidade:limpaTxt(j.municipio), uf:limpaTxt(j.uf), ibge:soDigitos(j.codigo_municipio_ibge ?? ''), telefone:soDigitos(j.ddd_telefone_1 ?? ''), email:limpaTxt(j.email), situacao:limpaTxt(j.descricao_situacao_cadastral), ie:''}; },
+  async () => { const j = await buscarJson('https://open.cnpja.com/office/' + cnpj); return j && {razao:limpaTxt(j.company?.name), fantasia:limpaTxt(j.alias), cep:soDigitos(j.address?.zip), logradouro:limpaTxt(j.address?.street), numero:limpaTxt(j.address?.number), complemento:limpaTxt(j.address?.details), bairro:limpaTxt(j.address?.district), cidade:limpaTxt(j.address?.city), uf:limpaTxt(j.address?.state), ibge:soDigitos(j.address?.municipality ?? ''), telefone:soDigitos(`${j.phones?.[0]?.area ?? ''}${j.phones?.[0]?.number ?? ''}`), email:limpaTxt(j.emails?.[0]?.address), situacao:limpaTxt(j.status?.text), ie:''}; }
  ]);
  if (!d) throw new Error('CNPJ não encontrado nas consultas públicas.');
+ // A inscrição estadual não vem da Receita (BrasilAPI/CNPJá): quem publica é a CNPJ.ws, a partir das bases das SEFAZ.
+ // É só um complemento da consulta — se essa fonte falhar, o restante dos dados continua valendo.
+ if (!d.ie) { try { const j = await buscarJson('https://publica.cnpj.ws/cnpj/' + cnpj); const est = j?.estabelecimento, ies = est?.inscricoes_estaduais ?? [], ativa = ies.find(x => x.ativo && x.estado?.sigla === est?.estado?.sigla) ?? ies.find(x => x.ativo) ?? ies[0]; if (ativa?.inscricao_estadual) d.ie = soDigitos(ativa.inscricao_estadual); } catch { /* sem IE desta vez */ } }
  apiCache.gravar('cnpj.' + cnpj, d, 7); return d;
 }
 
