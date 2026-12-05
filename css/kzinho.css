@@ -1,9 +1,33 @@
 /* Assistente K'Zinho — ajudante animado e falante (padrão da casa).
-   Piloto na tela de login da 2kStore. Emotes expressivos estilo "winks"
-   modernos: só transformações CSS sobre o mascote oficial. */
+   Fase global: UMA instância — no login fica dentro do cartão; depois de
+   entrar, vive fixa no canto inferior direito em todas as telas. Emotes
+   expressivos estilo "winks" modernos: só transformações CSS (transform/
+   opacity) sobre o mascote oficial. Diálogos nativos do sistema ficam na
+   camada de cima do navegador — ele nunca cobre um diálogo nem o botão
+   Salvar/Emitir dentro dele. */
 
 .acesso-cartao{position:relative}
-.kzinho{position:absolute;right:16px;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.kzinho{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.kzinho.kz-no-login{position:absolute;right:16px;bottom:12px;z-index:6}
+.kzinho.kz-global{position:fixed;right:12px;bottom:12px;z-index:55}
+.kzinho.kz-global.kz-sobre-rodape{bottom:88px}
+.kz-base{display:flex;align-items:flex-end;gap:6px}
+.kz-menu-btn{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid #d3cde1;background:#fff;color:#382569;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}
+.kzinho-min .kz-menu-btn{display:none}
+.kz-painel{background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);padding:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:252px;justify-content:flex-end}
+.kz-painel[hidden]{display:none}
+.kz-painel .kz-chip{background:#f0ecfa;color:#382569;border-color:#d3cde1}
+/* Adaptação: tela densa ou pequena — ele encolhe para não atrapalhar. */
+.kzinho.kz-global .kzinho-bot{width:84px}
+.kzinho.kz-global.kz-denso .kzinho-bot{width:56px}
+.kzinho.kz-global.kz-denso .kzinho-balao{max-width:210px;font-size:13.5px}
+/* PDV aberto: pequeno e discreto, no canto, sem disputar atenção. */
+body.pdv-ativo .kzinho.kz-global .kzinho-bot{width:52px}
+body.pdv-ativo .kzinho.kz-global .kzinho-balao{max-width:200px;font-size:13px}
+/* Pulso do minimizado: lembra, de tempos em tempos, que a ajuda está ali. */
+.kzinho.kz-pulso .kzinho-bot{animation:kzPulsoMini .95s ease-in-out 2}
+.kzinho.kz-pulso .kzinho-mini-rotulo{animation:kzPulsoMini .95s ease-in-out 2}
+@keyframes kzPulsoMini{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
 .kzinho[hidden]{display:none}
 .kzinho-balao{background:#fff;color:#241843;padding:9px 13px;border-radius:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:270px;position:relative}
 .kzinho-balao::after{content:"";position:absolute;right:30px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
@@ -49,5 +73,5 @@
 .kz-chip:disabled{opacity:.4;cursor:default}
 .kz-chip.kz-suporte{border-color:#603bd1;color:#603bd1}
 .kz-chip.kz-suporte::before{display:none}
-@media(max-width:760px){.kzinho-bot{width:74px}.kzinho-balao{max-width:215px;font-size:13.5px}}
-@media print{.kzinho,.kzinho-controles{display:none!important}}
+@media(max-width:760px){.kzinho-bot{width:74px}.kzinho-balao{max-width:215px;font-size:13.5px}.kzinho.kz-global .kzinho-bot{width:58px}.kzinho.kz-global.kz-denso .kzinho-bot{width:48px}.kzinho.kz-global{right:8px;bottom:8px}.kz-painel{max-width:210px}}
+@media print{.kzinho,.kzinho-controles,.kz-painel{display:none!important}}
