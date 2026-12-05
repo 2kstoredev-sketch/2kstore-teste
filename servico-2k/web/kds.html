@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KDS · 2kStore</title><link rel="icon" href="/web/mascote.png">
+<style>
+:root{--fundo:#0f1020;--card:#1b1d35;--borda:#2c2f55;--txt:#eef0ff;--mudo:#9aa0c8;--novo:#3b82f6;--prep:#f59e0b;--pronto:#10b981;--ruim:#ef4444}
+*{box-sizing:border-box}body{margin:0;font:16px/1.3 system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--txt);height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#14152b;border-bottom:1px solid var(--borda)}
+header img{height:34px}header h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont{display:flex;gap:8px}.cont span{padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px}
+#relogio{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:#2a2d52;border:1px solid var(--borda);border-radius:10px;padding:8px 12px;cursor:pointer}button:hover{filter:brightness(1.2)}
+main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0;background:#15162c;border-radius:14px;border:1px solid var(--borda)}
+.col h2{margin:0;padding:10px 14px;font-size:17px;letter-spacing:.04em;text-transform:uppercase;border-bottom:3px solid}
+.lista{flex:1;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
+.tk{background:var(--card);border:2px solid var(--borda);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.tk .topo{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
+.tk .orig{font-size:21px;font-weight:800;flex:1}.tk .min{font-weight:800;font-size:18px;padding:2px 8px;border-radius:8px;background:#0008}
+.tk .meta{padding:0 10px 6px;color:var(--mudo);font-size:13px}
+.tk ul{list-style:none;margin:0;padding:4px 10px 8px;cursor:pointer}.tk li{font-size:18px;font-weight:600;padding:3px 0;border-top:1px dashed #ffffff18}
+.tk li small{display:block;color:#fcd34d;font-weight:500;font-size:14px}
+.tk .acoes{display:flex;gap:6px;padding:8px;border-top:1px solid var(--borda)}.tk .acoes button{flex:1;padding:10px 6px;font-weight:700}
+.tk .principal{background:var(--novo);border-color:transparent}.preparo .principal{background:var(--pronto)}.pronto .principal{background:#4b5563}
+.amarelo .min{background:#f59e0b;color:#111}.vermelho{border-color:var(--ruim)}.vermelho .min{background:var(--ruim)}
+.cancel{border-color:var(--ruim);background:#3a1220}.cancel .orig::before{content:'CANCELADO · ';color:#fca5a5}
+.falha{color:#fca5a5;font-size:12px;padding:0 10px 6px}
+.vazio{color:var(--mudo);text-align:center;padding:30px 10px;grid-column:1/-1}
+#entrada{position:fixed;inset:0;background:var(--fundo);display:none;align-items:center;justify-content:center}
+#entrada form{background:var(--card);padding:24px;border-radius:16px;width:min(420px,92vw);display:grid;gap:12px}
+#entrada input,#entrada select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--borda);background:#0f1020;color:var(--txt)}
+#aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;display:none}
+@media (max-width:900px){main{grid-template-columns:1fr;overflow:auto}.col{min-height:40vh}}
+</style></head><body>
+<header><img src="/web/mascote.png" alt=""><h1 id="titulo">KDS · Produção</h1>
+<div class="cont"><span id="cN" style="background:var(--novo)">0</span><span id="cP" style="background:var(--prep);color:#111">0</span><span id="cR" style="background:var(--pronto)">0</span></div>
+<div id="relogio">--:--</div><button id="bSom" title="Som de novo pedido">🔔</button><button id="bSetor">Setor</button><button id="bTela" title="Tela cheia">⛶</button></header>
+<main>
+ <section class="col"><h2 style="border-color:var(--novo)">Novos</h2><div class="lista" id="lNovo"></div></section>
+ <section class="col"><h2 style="border-color:var(--prep)">Em preparo</h2><div class="lista" id="lPreparo"></div></section>
+ <section class="col"><h2 style="border-color:var(--pronto)">Prontos</h2><div class="lista" id="lPronto"></div></section>
+</main>
+<div id="entrada"><form id="fEntrada"><h2 style="margin:0">KDS · 2kStore</h2><p style="margin:0;color:var(--mudo)">Cole o token do 2K Service (arquivo dados/token.txt do servidor) e escolha o setor desta tela.</p>
+<label>Token<input id="eToken" autocomplete="off" required></label><label>Setor<select id="eSetor"><option value="">Todos os setores</option></select></label><button style="background:var(--novo)">Entrar</button><p id="eErro" style="color:#fca5a5;margin:0"></p></form></div>
+<div id="aviso"></div>
+<script>
+'use strict';
+const q = s => document.querySelector(s), esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const par = new URLSearchParams(location.search);
+if (par.get('token')) { localStorage.setItem('kds.token', par.get('token')); }
+if (par.has('setor')) localStorage.setItem('kds.setor', par.get('setor'));
+if (par.get('token')) history.replaceState(null, '', location.pathname + (par.has('setor') ? '?setor=' + encodeURIComponent(par.get('setor')) : ''));
+let token = localStorage.getItem('kds.token') || '', setor = localStorage.getItem('kds.setor') || '', som = localStorage.getItem('kds.som') !== 'off', conhecidos = null, setores = [];
+const amareloMin = Number(par.get('amarelo')) || 10, vermelhoMin = Number(par.get('vermelho')) || 20;
+const aviso = t => { const a = q('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.style.display = 'none'; }, 3500); };
+async function api(caminho, corpo) {
+ const r = await fetch(caminho, {method:corpo ? 'POST' : 'GET', headers:{'x-token':token, ...(corpo ? {'Content-Type':'application/json'} : {})}, body:corpo ? JSON.stringify(corpo) : undefined});
+ if (r.status === 401) { pedirEntrada('Token incorreto.'); throw new Error('token'); }
+ return r.json();
+}
+function bip() { if (!som) return; try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .2; o.start(); o.frequency.setValueAtTime(1320, c.currentTime + .15); o.stop(c.currentTime + .35); } catch {} }
+function card(t) {
+ const cor = t.status === 'cancelado' ? 'cancel' : t.minutos >= vermelhoMin && t.status !== 'pronto' ? 'vermelho' : t.minutos >= amareloMin && t.status !== 'pronto' ? 'amarelo' : '';
+ const prox = {novo:['preparar', 'Iniciar'], preparo:['pronto', 'Pronto'], pronto:['entregar', 'Entregue']}[t.status];
+ const imp = t.impressao?.status === 'falha' ? `<div class="falha">⚠ Não imprimiu: ${esc(t.impressao.erro)}</div>` : '';
+ return `<div class="tk ${t.status} ${cor}" data-id="${esc(t.id)}"><div class="topo" data-a="${t.status === 'cancelado' ? 'ciente' : prox?.[0] || ''}"><span class="orig">${esc(t.origem)}</span><span class="min">${t.minutos} min</span></div>
+ <div class="meta">#${t.numero} · ${esc(t.setorNome)}${t.cliente ? ' · ' + esc(t.cliente) : ''}${t.atendente ? ' · ' + esc(t.atendente) : ''}</div>${imp}
+ <ul data-a="${t.status === 'cancelado' ? 'ciente' : prox?.[0] || ''}">${t.itens.map(i => `<li>${esc(String(i.qtd).replace('.', ','))} × ${esc(i.descricao)}${i.obs ? `<small>${esc(i.obs)}</small>` : ''}</li>`).join('')}</ul>
+ <div class="acoes">${t.status === 'cancelado' ? '<button class="principal" data-a="ciente">Ciente</button>' : `${t.status !== 'novo' ? '<button data-a="voltar" title="Voltar etapa">↩</button>' : ''}<button class="principal" data-a="${prox[0]}">${prox[1]}</button><button data-a="reimprimir" title="Imprimir de novo">🖨</button>`}</div></div>`;
+}
+async function carregar() {
+ if (!token) return pedirEntrada();
+ let j; try { j = await api('/producao/tickets' + (setor ? '?setor=' + encodeURIComponent(setor) : '')); } catch (e) { if (e.message !== 'token') aviso('Sem conexão com o 2K Service. Tentando de novo…'); return; }
+ const l = j.tickets || [], ids = new Set(l.map(t => t.id));
+ if (conhecidos && l.some(t => !conhecidos.has(t.id) && (t.status === 'novo' || t.status === 'cancelado'))) bip();
+ conhecidos = ids;
+ const por = s => l.filter(t => s === 'novo' ? t.status === 'novo' || t.status === 'cancelado' : t.status === s).sort((a, b) => a.em.localeCompare(b.em));
+ for (const [s, id, c] of [['novo', '#lNovo', '#cN'], ['preparo', '#lPreparo', '#cP'], ['pronto', '#lPronto', '#cR']]) { const x = por(s); q(id).innerHTML = x.length ? x.map(card).join('') : '<div class="vazio">Nada aqui.</div>'; q(c).textContent = x.length; }
+}
+document.addEventListener('click', async e => {
+ const b = e.target.closest('[data-a]'); if (!b || !b.dataset.a) return; const tk = b.closest('.tk'); if (!tk) return;
+ try { const r = await api('/producao/acao', {id:tk.dataset.id, acao:b.dataset.a}); if (!r.ok) aviso(r.erro); else if (b.dataset.a === 'reimprimir') aviso('Enviado para a impressora.'); carregar(); } catch {}
+});
+async function pedirEntrada(erro = '') {
+ q('#entrada').style.display = 'flex'; q('#eToken').value = token; q('#eErro').textContent = erro;
+}
+q('#fEntrada').onsubmit = async e => {
+ e.preventDefault(); token = q('#eToken').value.trim(); localStorage.setItem('kds.token', token);
+ try { const j = await api('/producao/setores'); setores = j.setores || []; } catch { return; }
+ const sel = q('#eSetor'); if (sel.options.length <= 1 && setores.length) { sel.innerHTML = '<option value="">Todos os setores</option>' + setores.map(s => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join(''); sel.value = setor; return; }
+ setor = sel.value; localStorage.setItem('kds.setor', setor); q('#entrada').style.display = 'none'; iniciar();
+};
+q('#bSetor').onclick = async () => { try { const j = await api('/producao/setores'); setores = j.setores || []; } catch { return; } const sel = q('#eSetor'); sel.innerHTML = '<option value="">Todos os setores</option>' + setores.map(s => `<option value="${esc(s.id)}">${esc(s.nome)}</option>`).join(''); sel.value = setor; pedirEntrada(); };
+q('#bSom').onclick = () => { som = !som; localStorage.setItem('kds.som', som ? 'on' : 'off'); q('#bSom').style.opacity = som ? 1 : .4; if (som) bip(); };
+q('#bTela').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+setInterval(() => { q('#relogio').textContent = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); }, 1000);
+let fonte = null;
+async function iniciar() {
+ try { const j = await api('/producao/setores'); setores = j.setores || []; } catch { return; }
+ const s = setores.find(x => x.id === setor); q('#titulo').textContent = 'KDS · ' + (s ? s.nome : 'Todos os setores');
+ q('#bSom').style.opacity = som ? 1 : .4;
+ await carregar();
+ fonte?.close(); fonte = new EventSource('/eventos?token=' + encodeURIComponent(token));
+ fonte.onmessage = ev => { try { const d = JSON.parse(ev.data); if (d.tipo === 'producao') carregar(); } catch {} };
+}
+setInterval(carregar, 15000); // segurança, caso o fluxo em tempo real caia; também atualiza os minutos
+token ? iniciar() : pedirEntrada();
+</script></body></html>

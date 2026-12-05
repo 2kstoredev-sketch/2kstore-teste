@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0b2a8f"><title>Chamada de senhas</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#eef1fb;color:#14183a;min-height:100vh;padding-bottom:90px}
+header{background:linear-gradient(90deg,#0a1f73,#1747d1);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}header b{font-size:18px}header small{display:block;opacity:.85}header button{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:8px;padding:8px 12px}
+main{padding:14px;max-width:640px;margin:auto}.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0b2a8f14}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#4a5490;margin-bottom:8px}
+.atual{text-align:center;background:linear-gradient(160deg,#1747d1,#0b2a8f);color:#fff}.atual .n{font-size:84px;font-weight:900;line-height:1}.atual .nm{font-size:22px;font-weight:800;text-transform:uppercase}.atual .ds{opacity:.9}
+.btn{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;background:#1747d1;color:#fff;width:100%}.btn.sec{background:#e6ebff;color:#0b2a8f}.btn.ok{background:#1a9b4b}.btn.no{background:#d9534f}.btn:disabled{opacity:.45}
+.linha{display:flex;gap:8px;margin-top:8px}.linha>*{flex:1}
+select,input{width:100%;padding:12px;border:1px solid #c5cbe8;border-radius:10px;font-size:16px;background:#fff}
+.fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef0fa}.fila:first-of-type{border-top:0}.fila .s{min-width:62px;height:46px;border-radius:12px;background:#e6ebff;color:#0b2a8f;font-weight:900;font-size:20px;display:grid;place-items:center}.fila.p .s{background:#ffb400;color:#3b2a00}.fila .t{flex:1;font-weight:600}.fila small{display:block;color:#6a719d;font-weight:400}
+.fila button{border:0;background:#1747d1;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+#login{max-width:360px;margin:60px auto;padding:20px}#login input{margin-bottom:10px}#msg{color:#c0392b;min-height:20px;margin-top:6px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14183a;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9}
+</style></head><body>
+<div id="login" class="card"><h2>Chamada de senhas</h2><input id="cod" placeholder="Código do funcionário" inputmode="numeric" autocomplete="username"><input id="pw" type="password" placeholder="Senha" autocomplete="current-password"><button class="btn" id="entrar">Entrar</button><div id="msg"></div></div>
+<div id="app" hidden><header><div><b id="quem"></b><small id="resumo"></small></div><button id="sair">Sair</button></header><main>
+ <div class="card atual"><h2 style="color:#cfd8ff">No painel agora</h2><div class="n" id="aN">--</div><div class="nm" id="aNome">&nbsp;</div><div class="ds" id="aDest">&nbsp;</div>
+  <div class="linha"><button class="btn sec" id="rech">Chamar de novo</button><button class="btn ok" id="aten">Atendido</button><button class="btn no" id="aus">Ausente</button></div></div>
+ <div class="card"><h2>Destino da chamada</h2><select id="dest"></select><div class="linha"><button class="btn" id="prox">▶ Chamar próxima</button></div></div>
+ <div class="card" id="cEmitir" hidden><h2>Emitir senha</h2><select id="serie"></select><div style="height:8px"></div><input id="nomeP" placeholder="Nome (opcional)"><div class="linha"><button class="btn sec" id="emit">Emitir senha</button></div></div>
+ <div class="card"><h2>Fila de espera</h2><div id="fila"></div></div></main></div><div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sessao=sessionStorage.getItem('cham.sessao')||'',eu=JSON.parse(sessionStorage.getItem('cham.eu')||'null'),est=null,timer=null,ocupado=false;
+function aviso(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+async function api(c,b){const r=await fetch('/c/api/'+c,{method:'POST',headers:{'Content-Type':'application/json','x-sessao':sessao},body:JSON.stringify(b||{})});const j=await r.json().catch(()=>({ok:false,erro:'Resposta inválida.'}));if(j.sair)sair();return j}
+function sair(){sessao='';eu=null;sessionStorage.clear();clearInterval(timer);$('#app').hidden=true;$('#login').hidden=false}
+$('#sair').onclick=sair;
+$('#entrar').onclick=async()=>{$('#msg').textContent='';const j=await api('login',{codigo:$('#cod').value,senha:$('#pw').value});if(!j.ok){$('#msg').textContent=j.erro||'Falha ao entrar.';return}sessao=j.sessao;eu=j;sessionStorage.setItem('cham.sessao',sessao);sessionStorage.setItem('cham.eu',JSON.stringify(eu));abrir()};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#entrar').click()};
+function abrir(){$('#login').hidden=true;$('#app').hidden=false;$('#quem').textContent=eu.nome;$('#cEmitir').hidden=!eu.perms.includes('emitir');atualizar();clearInterval(timer);timer=setInterval(atualizar,2000)}
+async function atualizar(){if(ocupado)return;const j=await api('estado');if(!j.ok)return;est=j;
+ const d=$('#dest'),sel=eu.destino||d.value;if(d.options.length!==j.config.destinos.length){d.innerHTML=j.config.destinos.map(x=>`<option>${esc(x)}</option>`).join('')}if(sel)d.value=sel;d.disabled=!!eu.destino;
+ const s=$('#serie');if(s.options.length!==j.config.series.length)s.innerHTML=j.config.series.map(x=>`<option>${esc(x.nome)}</option>`).join('');
+ const a=j.atual;$('#aN').textContent=a.senha||'--';$('#aNome').innerHTML=esc(a.nome)||'&nbsp;';$('#aDest').textContent=a.destino||'';['rech','aten','aus'].forEach(i=>$('#'+i).disabled=!a.id);
+ $('#resumo').textContent=`${j.contagem.espera} aguardando · ${j.contagem.atendidos} atendidos`;$('#prox').disabled=!j.espera.length;
+ $('#fila').innerHTML=j.espera.length?j.espera.map(c=>`<div class="fila ${c.prioridade?'p':''}"><div class="s">${esc(c.senha)}</div><div class="t">${esc(c.nome)||'Sem nome'}<small>${c.prioridade?'★ Prioritário · ':''}${esc(c.serie)}</small></div><button data-i="${esc(c.id)}">Chamar</button></div>`).join(''):'<div style="color:#6a719d">Ninguém aguardando.</div>';
+ document.querySelectorAll('#fila button').forEach(b=>b.onclick=()=>agir('chamar',{id:b.dataset.i}))}
+async function agir(c,b){ocupado=true;try{const j=await api(c,{destino:$('#dest').value,...b});if(!j.ok)aviso(j.erro||'Não foi possível.');else if(c==='emitir')aviso('Senha '+j.senha.senha+' emitida')}finally{ocupado=false}atualizar()}
+$('#prox').onclick=()=>agir('proxima');$('#rech').onclick=()=>agir('rechamar',{id:est.atual.id});$('#aten').onclick=()=>agir('atendido',{id:est.atual.id});$('#aus').onclick=()=>agir('ausente',{id:est.atual.id});
+$('#emit').onclick=async()=>{await agir('emitir',{serie:$('#serie').value,nome:$('#nomeP').value});$('#nomeP').value=''};
+if(sessao&&eu)abrir();
+</script><script>
+// Erros desta página: aparecem com botão para copiar e enviar ao suporte K'INFOR / colar na Claude.
+(()=>{function mostra(m,d){const t=location.pathname+' · '+navigator.userAgent+' · '+new Date().toLocaleString('pt-BR')+'\n'+m+(d?'\n'+d:'');let b=document.getElementById('errBug');if(!b){b=document.createElement('div');b.id='errBug';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;background:#7a1c1c;color:#fff;padding:10px 12px;border-radius:12px;z-index:99;font:14px system-ui';document.body.append(b)}b.innerHTML='Algo deu errado nesta página. <button style="margin-left:8px;padding:6px 12px;border-radius:8px;border:0">Copiar erro</button>';b.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}b.textContent='Erro copiado. Envie ao suporte.';setTimeout(()=>b.remove(),3500)}}
+addEventListener('error',e=>{if(e.error&&e.error.name!=='Error')mostra(e.message,e.error.stack)});addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.name&&r.name!=='Error'&&r.name!=='AbortError')mostra(String(r.message||r),r.stack)})})();
+</script></body></html>

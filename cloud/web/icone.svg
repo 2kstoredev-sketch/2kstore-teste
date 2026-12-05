@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="nuvem" gradientUnits="userSpaceOnUse" x1="0" y1="116" x2="0" y2="372">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ede9fe"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fundo)"/>
+  <g fill="url(#nuvem)">
+    <circle cx="262" cy="228" r="112"/>
+    <circle cx="150" cy="292" r="80"/>
+    <circle cx="370" cy="282" r="90"/>
+    <rect x="150" y="262" width="220" height="110" rx="8"/>
+    <rect x="70" y="292" width="390" height="80" rx="40"/>
+  </g>
+  <text x="196" y="345" font-family="Montserrat, Arial Black, Arial, sans-serif" font-weight="900" font-size="132" fill="#5b21b6" text-anchor="middle">2</text>
+  <g transform="translate(250 206) scale(1.62)">
+    <polygon points="4,0 22,0 4,40" fill="#2f7bff"/><polygon points="22,0 22,40 4,40" fill="#19b5fe"/><polygon points="4,40 22,40 22,80" fill="#1fcf7a"/><polygon points="4,40 22,80 4,80" fill="#0f9d8a"/>
+    <polygon points="22,26 38,0 64,0" fill="#ff3ea5"/><polygon points="22,26 64,0 22,52" fill="#b13cff"/>
+    <polygon points="30,42 64,80 38,80" fill="#ff7a18"/><polygon points="30,42 38,80 22,60" fill="#ffd200"/><polygon points="22,60 38,80 22,80" fill="#ff3d3d"/>
+  </g>
+</svg>

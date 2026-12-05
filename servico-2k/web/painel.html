@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel de chamadas</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;cursor:none}
+#palco{position:absolute;width:1600px;height:900px;transform-origin:0 0;background:radial-gradient(1200px 700px at 30% 10%,#13349f,#081a5e 60%,#06123f);color:#fff;overflow:hidden}
+.topo{position:absolute;left:0;top:0;width:1600px;height:182px;background:linear-gradient(90deg,#0a1f73,#0d2a8f);border-bottom:2px solid #2a53d6}
+.topo img.m{position:absolute;left:70px;top:10px;height:168px}
+.marca{position:absolute;left:340px;top:26px}.marca b{display:block;font-size:98px;font-weight:900;letter-spacing:-2px;line-height:1}.marca b i{font-style:normal;background:conic-gradient(from 200deg,#ff3d3d,#ffb400,#37c84a,#1fa0ff,#8a4dff,#ff3d3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca small{display:block;font-size:22px;font-weight:700;letter-spacing:.5px;margin-top:2px}.marca em{display:block;font-size:24px;margin-top:4px;opacity:.95}
+.div{position:absolute;left:782px;top:34px;width:3px;height:122px;background:#fff6}
+.cont{position:absolute;left:822px;top:42px;font-size:34px;font-weight:800}.cont div{display:flex;align-items:center;gap:16px;height:60px}.cont svg{width:54px;height:54px;flex:none}
+.faixa{position:absolute;right:0;top:0;width:400px;height:182px;background:linear-gradient(135deg,#5b21b6,#7c3aed);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%,12% 40%);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 40px 0 90px;font:italic 700 30px/1.25 "Segoe Script","Brush Script MT",cursive;white-space:pre-line}
+.media{position:absolute;left:65px;top:198px;width:980px;height:503px;border-radius:30px;background:linear-gradient(135deg,#e9f1ff,#cfe0ff);overflow:hidden;box-shadow:0 10px 40px #0008}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.media .on{opacity:1}
+.pri{position:absolute;left:30px;top:84px;background:#ffb400;color:#3b2a00;border-radius:999px;padding:6px 18px;font-size:22px;font-weight:900;display:none}.cartao.prio{border-color:#ffb400;box-shadow:0 0 40px #ffb40088}.cartao.prio .pri{display:block}
+.cartao{position:absolute;left:1066px;top:194px;width:482px;height:507px;border:3px solid #fff;border-radius:34px;background:linear-gradient(160deg,#1747d1,#0b2a8f);padding:26px 30px;box-shadow:0 10px 40px #0008}
+.cartao .rot{font-size:40px;font-weight:800;letter-spacing:2px}.cartao .bd{position:absolute;right:20px;top:20px;background:#fff;color:#0b2a8f;border-radius:999px;padding:10px 20px;font-size:24px;font-weight:700}
+.cartao .num{font-size:168px;font-weight:900;line-height:1.05;margin-top:0;letter-spacing:-4px;white-space:nowrap}
+.nome{background:#f6e7c9;color:#10173b;border-radius:18px;padding:12px 26px;min-height:112px}.nome small{display:block;color:#1747d1;font-size:26px;font-weight:800;letter-spacing:1px}.nome b{display:block;font-size:40px;font-weight:900;line-height:1.1;text-transform:uppercase}
+.dest{display:flex;align-items:center;gap:20px;margin-top:14px}.dest svg{width:56px;height:70px;flex:none}.dest small{display:block;font-size:24px;font-weight:700;letter-spacing:1px}.dest b{display:block;font-size:46px;font-weight:900}
+.ult{position:absolute;left:50px;top:725px;width:1010px;height:108px;border:2px solid #2a53d6;border-radius:60px;background:#0a2377aa;display:flex;align-items:center;padding:0 24px;gap:22px}.ult h3{font-size:30px;line-height:1.15;font-weight:800;width:200px}
+.ch{display:flex;align-items:center;gap:14px;background:#1b3fb8;border:1px solid #4a74ee;border-radius:60px;padding:10px 22px 10px 12px;min-width:360px}.ch .n{min-width:58px;height:58px;border-radius:30px;background:#0b2a8f;border:2px solid #6f95ff;display:grid;place-items:center;font-size:28px;font-weight:800;padding:0 8px}
+.ch .t{flex:1;font-size:24px;font-weight:800;line-height:1.15}.ch .t span{display:block;font-weight:700;text-transform:uppercase;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:200px}.ch .h{font-size:22px;font-weight:700;align-self:flex-start}
+.base{position:absolute;right:0;bottom:0;width:560px;height:150px;background:linear-gradient(135deg,#5b21b6,#7c3aed);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center;padding-left:90px;text-align:center;font:italic 700 36px/1.25 "Segoe Script","Brush Script MT",cursive;white-space:pre-line}
+.flash{animation:fl 1s ease-in-out 6}@keyframes fl{50%{background:linear-gradient(160deg,#2f6bff,#1a46d8);transform:scale(1.015)}}
+#som{position:fixed;right:10px;bottom:10px;background:#ffffff22;color:#fff;border:1px solid #fff5;border-radius:99px;padding:10px 20px;font-size:16px;cursor:pointer;z-index:9;display:none}
+</style></head>
+<body><div id="palco">
+ <div class="topo"><img class="m" src="/web/mascote.png" alt=""><div class="marca"><b id="marca"></b><small id="marcaSub"></small><em id="marcaSlogan"></em></div><div class="div"></div>
+  <div class="cont"><div><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#25d366"/><path fill="#fff" d="M24 9a15 15 0 0 0-12.800 22.800L9 39l7.400-2A15 15 0 1 0 24 9zm7.400 20.600c-.3.900-1.800 1.700-2.500 1.700-.7.100-1.300.3-4.300-.9-3.600-1.500-5.900-5.100-6.100-5.400-.2-.2-1.500-2-1.500-3.800s1-2.700 1.300-3.100c.3-.4.700-.4.900-.4h.7c.2 0 .5-.1.800.6.300.7 1 2.500 1.100 2.700.1.200.1.400 0 .6-.1.200-.2.400-.4.600l-.6.700c-.2.200-.4.400-.2.800.2.400 1 1.700 2.200 2.700 1.500 1.300 2.800 1.700 3.200 1.900.4.200.6.200.9-.1l1.200-1.500c.3-.4.500-.3.900-.2l2.500 1.200c.4.200.6.300.7.500.1.300.1.900-.2 1.700z"/></svg><span id="zap"></span></div>
+   <div><svg viewBox="0 0 48 48"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdc830"/><stop offset=".5" stop-color="#f3216b"/><stop offset="1" stop-color="#833ab4"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="12" fill="url(#ig)"/><circle cx="24" cy="24" r="9.500" fill="none" stroke="#fff" stroke-width="3.500"/><circle cx="35" cy="13" r="2.500" fill="#fff"/></svg><span id="insta"></span></div></div>
+  <div class="faixa" id="faixaTopo"></div></div>
+ <div class="media" id="media"></div>
+ <div class="cartao" id="cartao"><div class="rot" id="rotSenha">SENHA</div><div class="pri">★ PRIORITÁRIO</div><div class="bd" id="bd">✔ Aguardando…</div><div class="num" id="num">--</div>
+  <div class="nome"><small id="rotNome">PACIENTE</small><b id="nome">&nbsp;</b></div>
+  <div class="dest"><svg viewBox="0 0 56 70"><path d="M8 66V6h40v60M8 66h40M28 6v60" fill="none" stroke="#35e0ff" stroke-width="4" stroke-linejoin="round"/><circle cx="36" cy="38" r="3" fill="#35e0ff"/></svg><div><small id="rotDest">DIRIJA-SE À</small><b id="dest">&nbsp;</b></div></div></div>
+ <div class="ult"><h3>ÚLTIMAS<br>CHAMADAS:</h3><div id="ultimas" style="display:flex;gap:22px;flex:1"></div></div>
+ <div class="base" id="faixaBase"></div>
+</div><button id="som">🔊 Toque para ativar a voz</button>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ajusta(){const k=Math.min(innerWidth/1600,innerHeight/900),p=$('#palco');p.style.transform=`scale(${k})`;p.style.left=((innerWidth-1600*k)/2)+'px';p.style.top=((innerHeight-900*k)/2)+'px'}
+addEventListener('resize',ajusta);ajusta();
+let ultimoTeste=null,ctx=null,vozOk=false,ultimoEm=null,cfg=null,midiaChave='',iM=0,tM=null;
+function chime(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const t=ctx.currentTime;[[880,0],[660,.35]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+.6);o.connect(g);g.connect(ctx.destination);o.start(t+d);o.stop(t+d+.65)})}catch{}}
+// Vozes: perfis prontos (automática, feminina, masculina, suave, locutor) ou o nome exato de uma voz instalada nesta TV (tecla V mostra a lista).
+const FEM=/maria|francisca|luciana|fernanda|vit[oó]ria|camila|thalita|helena|brasil|female|feminina|zira|google portugu/i,MASC=/daniel|antonio|ant[oô]nio|felipe|ricardo|jorge|male|masculin|paulo|donato/i;
+function escolheVoz(c){const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang));if(!vs.length)return{voz:null,rate:1,pitch:1};
+ if(c.vozNome){const n=vs.find(v=>v.name.toLowerCase().includes(c.vozNome.toLowerCase()));if(n)return{voz:n,rate:c.vozVelocidade/100,pitch:1}}
+ const br=vs.filter(v=>/pt[-_]BR/i.test(v.lang)),base=br.length?br:vs,fem=base.find(v=>FEM.test(v.name)&&!MASC.test(v.name)),masc=base.find(v=>MASC.test(v.name));
+ const p=c.vozPerfil,r=(c.vozVelocidade||92)/100;
+ if(p==='feminina')return{voz:fem||base[0],rate:r,pitch:1.05};
+ if(p==='masculina')return{voz:masc||base[0],rate:r,pitch:.9};
+ if(p==='suave')return{voz:fem||base[0],rate:r*.88,pitch:1.15};
+ if(p==='locutor')return{voz:masc||base[0],rate:r*.95,pitch:.7};
+ return{voz:base[0],rate:r,pitch:1}}
+function falar(texto,vezes){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const e=escolheVoz(cfg||{});let i=0;const v=()=>{if(i++>=vezes)return;const u=new SpeechSynthesisUtterance(texto);u.lang='pt-BR';if(e.voz)u.voice=e.voz;u.rate=e.rate;u.pitch=e.pitch;u.volume=Math.max(.1,Math.min(1,((cfg&&cfg.vozVolume)||100)/100));u.onend=()=>setTimeout(v,900);speechSynthesis.speak(u)};setTimeout(v,600)}catch{}}
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='v')return;const l=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang));let o=document.getElementById('listaVozes');if(o){o.remove();return}o=document.createElement('div');o.id='listaVozes';o.style.cssText='position:fixed;left:30px;top:30px;background:#000d;color:#fff;padding:20px;border-radius:14px;font-size:20px;z-index:20;max-width:80vw';o.innerHTML='<b>Vozes em português instaladas nesta TV</b> (digite o nome em Configurar painel › Nome da voz):<br>'+(l.length?l.map(v=>esc(v.name)+' ('+esc(v.lang)+')').join('<br>'):'nenhuma voz em português encontrada: instale uma voz pt-BR no Windows/Android.')+'<br><small>Tecla V fecha.</small>';document.body.append(o)});
+function ativar(){vozOk=true;$('#som').style.display='none';chime()}
+$('#som').onclick=ativar;addEventListener('keydown',ativar,{once:true});addEventListener('click',ativar,{once:true});
+const senhaFala=s=>String(s).replace(/^([A-Za-z]+)(\d+)$/,(m,a,n)=>a.split('').join(' ')+' '+n);
+function trocaMidia(){const l=[...document.querySelectorAll('#media > *')];if(l.length<2)return;l[iM].classList.remove('on');if(l[iM].tagName==='VIDEO')l[iM].pause();iM=(iM+1)%l.length;const n=l[iM];n.classList.add('on');
+ if(n.tagName==='VIDEO'){n.currentTime=0;n.play().catch(()=>{});n.onended=()=>{clearTimeout(tM);trocaMidia()};tM=setTimeout(trocaMidia,120000)}else{clearTimeout(tM);tM=setTimeout(trocaMidia,Math.max(3,cfg.duracaoMidia||8)*1000)}}
+function pintaConfig(c){
+ $('#marca').innerHTML=esc(c.marca).replace(/^(.)/,'<i>$1</i>');$('#marcaSub').textContent=c.marcaSub;$('#marcaSlogan').textContent=c.marcaSlogan;$('#zap').textContent=c.whatsapp;$('#insta').textContent=c.instagram;
+ $('#faixaTopo').textContent=c.faixaTopo;$('#faixaBase').textContent=c.faixaBase;$('#rotSenha').textContent=c.rotuloSenha;$('#rotNome').textContent=c.rotuloNome;$('#rotDest').textContent=c.rotuloDestino;document.title=c.titulo;
+ const ch=JSON.stringify(c.midia)+c.duracaoMidia;
+ if(ch!==midiaChave){midiaChave=ch;clearTimeout(tM);iM=0;
+  $('#media').innerHTML=c.midia.length?c.midia.map((m,i)=>m.tipo==='video'?`<video src="${esc(m.url)}" muted playsinline preload="auto" class="${i?'':'on'}"></video>`:`<img src="${esc(m.url)}" alt="" class="${i?'':'on'}">`).join(''):'<img src="/web/kinfor-banner.jpg" class="on" alt="">';
+  const p=$('#media > *');if(c.midia.length){if(p.tagName==='VIDEO'){p.play().catch(()=>{});p.onended=()=>{clearTimeout(tM);trocaMidia()}}else if(c.midia.length>1)tM=setTimeout(trocaMidia,Math.max(3,c.duracaoMidia||8)*1000)}}
+}
+function pinta(j){
+ cfg=j.config;pintaConfig(cfg);const a=j.atual;if(j.teste){if(ultimoTeste===null)ultimoTeste=j.teste.em;else if(j.teste.em!==ultimoTeste){ultimoTeste=j.teste.em;chime();falar(j.teste.texto,1)}}else if(ultimoTeste===null)ultimoTeste=0;
+ if(a){$('#num').textContent=a.senha;$('#nome').innerHTML=a.nome?esc(a.nome):'&nbsp;';$('#dest').textContent=a.destino||'';$('#bd').textContent='✔ Chamando…';$('#cartao').classList.toggle('prio',!!a.prioridade);
+  if(a.em!==ultimoEm){const primeira=ultimoEm===null;ultimoEm=a.em;
+   if(!primeira){$('#cartao').classList.remove('flash');void $('#cartao').offsetWidth;$('#cartao').classList.add('flash');
+    if(vozOk){chime();if(cfg.voz){const f=[];if(cfg.falaNumero!==false)f.push(`${a.prioridade?'Senha prioritária ':'Senha '}${senhaFala(a.senha)}`);if(cfg.falaNome!==false&&a.nome)f.push(a.nome);if(cfg.falaDestino!==false&&a.destino)f.push('dirija-se à '+a.destino);if(f.length)falar(f.join(', '),cfg.repetirVoz||1)}}}}}
+ else{$('#num').textContent='--';$('#nome').innerHTML='&nbsp;';$('#dest').innerHTML='&nbsp;';$('#bd').textContent='✔ Aguardando…';$('#cartao').classList.remove('prio');if(ultimoEm===null)ultimoEm=''}
+ $('#ultimas').innerHTML=j.ultimas.slice(0,2).map(u=>`<div class="ch"><div class="n">${esc(u.senha)}</div><div class="t">${esc(u.destino)}<span>${esc(u.nome)}</span></div><div class="h">${esc(u.hora)}</div></div>`).join('');
+}
+async function ciclo(){try{const j=await(await fetch('/painel/api',{cache:'no-store'})).json();if(j.ok)pinta(j);if(!vozOk)$('#som').style.display='block'}catch{}}
+ciclo();setInterval(ciclo,1500);
+</script></body></html>

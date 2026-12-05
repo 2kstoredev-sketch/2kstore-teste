@@ -1,0 +1,5 @@
+Coloque aqui (ou rode scripts\baixar-terceiros.ps1):
+- node-vXX.X.X-x64.msi (Node.js LTS)
+- Firebird-5.x.x.xxxx-0-windows-x64.zip
+- node_modules\node-firebird
+Com esses arquivos o instalador funciona sem internet.

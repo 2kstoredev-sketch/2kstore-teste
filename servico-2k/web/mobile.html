@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#8566d1"><title>2kStore Mobile</title><link rel="manifest" href="/m/manifest.webmanifest"><link rel="apple-touch-icon" href="/m/icone.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:#faf9ff;color:#1d1530}
+header{background:#8566d1;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}header h1{font-size:17px;margin:0;flex:1;text-align:center}header small{display:block;opacity:.8;font-size:11px}
+header .v{background:#fff;color:#4b3a7a;border-radius:99px;padding:6px 12px;font-size:12px;border:0;cursor:pointer}header .a{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:14px}.card{background:#fff;border:1px solid #e3def2;border-radius:14px;padding:14px;margin-bottom:12px}
+.grande{display:flex;gap:14px;align-items:center;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}.grande b{display:block;font-size:17px}.grande span{color:#6b5f87;font-size:13px}
+.ic{width:46px;height:46px;border-radius:12px;background:#f0ebff;display:grid;place-items:center;font-size:22px}
+input,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid #d9d2ee;border-radius:10px;background:#fff}input:focus{outline:2px solid #8566d1;border-color:#8566d1}
+button.p{background:#8566d1;color:#fff;border:0;border-radius:10px;padding:12px 16px;font:600 15px inherit;cursor:pointer}button.p:disabled{opacity:.45}button.s{background:#fff;color:#8566d1;border:1.5px solid #8566d1;border-radius:10px;padding:11px 14px;cursor:pointer;font:inherit}
+.linha{display:flex;gap:8px}.tracejado{flex:1;border:1.5px dashed #b9a9e6;background:#fff;color:#8566d1;border-radius:12px;padding:14px;font:600 14px inherit;cursor:pointer}
+.mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mesa{background:#fff;border:1.5px solid #f0d98a;border-radius:12px;padding:12px;text-align:center;cursor:pointer;position:relative;font:inherit;color:inherit}
+.mesa.v{border-color:#ffb199}.mesa .t{font-size:30px;color:#a98bd8}.mesa b{display:block}.mesa small{display:block;color:#6b5f87}.mesa .m{position:absolute;right:8px;top:6px;font-size:13px}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px}.item .n{font-weight:600}.item .d{color:#6b5f87;font-size:13px}.qtd{display:inline-flex;align-items:center;gap:0;background:#f0ebff;border-radius:10px}.qtd button{width:34px;height:34px;border:0;background:none;font-size:20px;color:#4b3a7a;cursor:pointer}.qtd button.mais{background:#8566d1;color:#fff;border-radius:8px}.qtd span{min-width:30px;text-align:center;font-weight:600}
+.trava{background:#f4f2fa}.tag{font-size:11px;background:#e7e1f8;color:#4b3a7a;border-radius:99px;padding:2px 8px;margin-left:6px}
+footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #e3def2;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:none}footer small{color:#6b5f87;display:block}footer b{font-size:19px;color:#6b4fc0}
+dialog{border:0;border-radius:14px;padding:0;width:min(480px,94vw);max-height:84vh;overflow:hidden}dialog::backdrop{background:rgba(20,10,40,.5)}dialog form{display:flex;flex-direction:column;max-height:84vh;margin:0}
+dialog h3{margin:0;background:#8566d1;color:#fff;padding:13px 16px;font-size:16px;display:flex;justify-content:space-between;align-items:center}dialog h3 button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer}.cx{overflow:auto;padding:12px}
+.lp{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;background:#fff;border:1px solid #e3def2;border-radius:10px;padding:11px;margin-bottom:8px;text-align:left;font:inherit;cursor:pointer;color:inherit}.lp small{color:#6b5f87;display:block}.lp .pr{color:#6b4fc0;font-weight:700;white-space:nowrap}
+#bPr{position:fixed;right:12px;top:66px;z-index:6;border:0;border-radius:99px;padding:9px 14px;font:700 14px inherit;color:#fff;background:#10b981;box-shadow:0 4px 14px #0003;cursor:pointer}#bPr.meu{background:#ef4444;animation:pulsa 1s infinite}@keyframes pulsa{50%{transform:scale(1.08)}}
+.pr-tk{border-left:5px solid #10b981}.pr-tk.meu{border-left-color:#ef4444}.pr-tk ul{margin:6px 0 10px;padding-left:18px}.pr-tk small.o{color:#b45309;display:block}
+.erro{color:#c62828;margin:8px 0}.vazio{text-align:center;color:#6b5f87;border:1.5px dashed #d9d2ee;border-radius:12px;padding:22px}.aviso{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#2a1f45;color:#fff;padding:10px 16px;border-radius:99px;z-index:20}
+</style></head><body>
+<header id="cab"></header><main id="tela"></main><footer id="rod" hidden></footer>
+<button id="bPr" hidden></button><dialog id="dlg"><form method="dialog" onsubmit="return false"><h3><span id="dlgT"></span><span><button type="button" id="dlgV" hidden>←</button><button type="button" id="dlgX">✕</button></span></h3><div class="cx" id="dlgC"></div></form></dialog>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ','), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sessao = localStorage.getItem('2k.m.sessao') || '', usuario = JSON.parse(localStorage.getItem('2k.m.user') || 'null'), dados = null, ctx = null, rascunho = [], salvos = [], tmr = null;
+async function api(c, corpo) {
+ const r = await fetch('/m/api' + c, {method:corpo === undefined ? 'GET' : 'POST', headers:{'x-sessao':sessao, 'Content-Type':'application/json'}, body:corpo === undefined ? undefined : JSON.stringify(corpo)}).catch(() => { throw new Error('Sem conexão com o servidor.'); });
+ const j = await r.json().catch(() => ({})); if (j.sair) sair(true); if (!r.ok || j.ok === false) throw new Error(j.erro || 'Erro ' + r.status); return j;
+}
+function aviso(t) { const a = document.createElement('div'); a.className = 'aviso'; a.textContent = t; document.body.append(a); setTimeout(() => a.remove(), 2600); }
+function sair(silencio) { pararProntos(); sessao = ''; usuario = null; localStorage.removeItem('2k.m.sessao'); localStorage.removeItem('2k.m.user'); clearInterval(tmr); if (!silencio) aviso('Você saiu.'); loginCodigo(); }
+function cab(titulo, voltar, extra = '') { $('#cab').innerHTML = `${voltar ? `<button class="a" id="bv">←</button>` : ''}<h1>${titulo}${extra}</h1>${usuario ? `<button class="v" id="bs">${esc(usuario.nome.slice(0, 18))} #${esc(usuario.codigo)} ⎋</button>` : ''}`; if (voltar) $('#bv').onclick = voltar; if ($('#bs')) $('#bs').onclick = () => sair(); $('#rod').hidden = true; clearInterval(tmr); }
+// ----- login -----
+function loginCodigo() {
+ cab('2kStore Mobile'); $('#tela').innerHTML = `<div class="card" style="margin-top:50px"><label>Código do funcionário<input id="c" inputmode="numeric" placeholder="Ex.: 1" autofocus></label><p class="erro" id="e"></p><button class="p" id="b" style="width:100%">Continuar</button></div>`;
+ const ir = async () => { try { const r = await api('/codigo', {codigo:$('#c').value}); loginSenha(r); } catch (e) { $('#e').textContent = e.message; } };
+ $('#b').onclick = ir; $('#c').onkeydown = e => e.key === 'Enter' && ir();
+}
+function loginSenha(f) {
+ cab('Login do Vendedor', loginCodigo); $('#tela').innerHTML = `<div class="card" style="margin-top:50px"><div class="card" style="background:#f6f3ff;display:flex;gap:10px;align-items:center"><div class="ic">👤</div><div><small>#${esc(f.codigo)}</small><br><b>${esc(f.nome)}</b></div></div><label>Senha<input id="s" type="password" inputmode="numeric" autofocus></label><p class="erro" id="e"></p><button class="p" id="b" style="width:100%">Entrar</button></div>`;
+ const ir = async () => { try { const r = await api('/login', {codigo:f.codigo, senha:$('#s').value}); sessao = r.sessao; usuario = {nome:r.nome, codigo:r.codigo}; localStorage.setItem('2k.m.sessao', sessao); localStorage.setItem('2k.m.user', JSON.stringify(usuario)); inicio(); } catch (e) { $('#e').textContent = e.message; } };
+ $('#b').onclick = ir; $('#s').onkeydown = e => e.key === 'Enter' && ir();
+}
+// ----- início e listas -----
+// ----- pedidos prontos (cozinha/bar avisam pelo KDS) -----
+let tmrPronto = null, prontosVistos = null, prontos = [];
+const soMeus = () => localStorage.getItem('2k.m.soMeus') !== 'off';
+function alertaPronto(t) {
+ aviso(`🍽 Pronto: ${t.origem} (${t.setor})`);
+ try { navigator.vibrate?.([200, 100, 200]); } catch {}
+ try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 988; g.gain.value = .15; o.start(); o.frequency.setValueAtTime(1319, c.currentTime + .15); o.stop(c.currentTime + .4); } catch {}
+}
+async function verificarProntos() {
+ if (!sessao) return;
+ let r; try { r = await api('/prontos'); } catch { return; }
+ prontos = r.prontos || [];
+ const interessa = t => t.meu || !t.atendente || !soMeus();
+ if (prontosVistos) for (const t of prontos) if (!prontosVistos.has(t.id) && interessa(t)) alertaPronto(t);
+ prontosVistos = new Set(prontos.map(t => t.id));
+ const meus = prontos.filter(t => t.meu).length, b = $('#bPr');
+ b.hidden = !prontos.length; b.className = meus ? 'meu' : ''; b.textContent = `🍽 ${prontos.length} pronto${prontos.length > 1 ? 's' : ''}${meus ? ` · ${meus} seu${meus > 1 ? 's' : ''}` : ''}`;
+ if ($('#dlg').open && $('#dlgT').textContent === 'Prontos para servir') listaProntos();
+}
+function listaProntos() {
+ const ord = [...prontos].sort((a, b) => (b.meu - a.meu) || a.prontoEm.localeCompare(b.prontoEm));
+ modal('Prontos para servir', `<label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="soM" style="width:auto" ${soMeus() ? 'checked' : ''}> Avisar só os meus pedidos</label>` + (ord.length ? ord.map(t => `<div class="card pr-tk ${t.meu ? 'meu' : ''}"><b>${esc(t.origem)}</b> · ${esc(t.setor)} <span class="tag">${t.minutos} min</span>${t.meu ? '<span class="tag" style="background:#fee2e2;color:#b91c1c">seu</span>' : t.atendente ? `<span class="tag">${esc(t.atendente)}</span>` : ''}
+  <ul>${t.itens.map(i => `<li>${esc(String(i.qtd).replace('.', ','))} × ${esc(i.descricao)}${i.obs ? `<small class="o">${esc(i.obs)}</small>` : ''}</li>`).join('')}</ul><button class="p" style="width:100%" data-sv="${esc(t.id)}">Servido</button></div>`).join('') : '<div class="vazio">Nenhum pedido esperando.</div>'));
+ $('#soM').onchange = e => localStorage.setItem('2k.m.soMeus', e.target.checked ? 'on' : 'off');
+ for (const b of $('#dlgC').querySelectorAll('[data-sv]')) b.onclick = async () => { b.disabled = true; try { await api('/servido', {id:b.dataset.sv}); aviso('Marcado como servido.'); await verificarProntos(); listaProntos(); } catch (e) { aviso(e.message); b.disabled = false; } };
+}
+function iniciarProntos() { if (tmrPronto) return; verificarProntos(); tmrPronto = setInterval(verificarProntos, 5000); }
+function pararProntos() { clearInterval(tmrPronto); tmrPronto = null; prontosVistos = null; prontos = []; $('#bPr').hidden = true; }
+$('#bPr').onclick = listaProntos;
+// Instalar na tela inicial: o garçom escaneia o QR uma vez e depois abre pelo ícone (o Chrome oferece "Instalar" quando pode).
+let pedidoInstalar = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; const b = document.getElementById('inst'); if (b) b.hidden = false; });
+function instalar() {
+ if (pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar = null; return; }
+ modal('Instalar no celular', '<p><b>Android (Chrome):</b> toque nos três pontinhos ⋮ e em <b>Adicionar à tela inicial</b>.</p><p><b>iPhone (Safari):</b> toque em Compartilhar ⬆ e em <b>Adicionar à Tela de Início</b>.</p><p>Depois é só abrir pelo ícone 2kStore Mobile, sem escanear o QR de novo (o celular precisa estar no Wi-Fi da loja).</p>');
+}
+function inicio() {
+ iniciarProntos();
+ cab('2kStore Mobile'); $('#tela').innerHTML = `<button class="card grande" id="pr"><div class="ic">🍽</div><div><b>Prontos para servir</b><span>Pedidos que a cozinha e o bar já terminaram</span></div></button><button class="card grande" id="m"><div class="ic">▦</div><div><b>Mesas</b><span>Lançamento e pré-fechamento de mesas</span></div></button><button class="card grande" id="c"><div class="ic">📋</div><div><b>Comandas</b><span>Lançamento e pré-fechamento de comandas</span></div></button>`;
+ $('#tela').insertAdjacentHTML('beforeend', matchMedia('(display-mode: standalone)').matches ? '' : '<button class="card grande" id="inst"><div class="ic">📲</div><div><b>Instalar no celular</b><span>Ícone na tela inicial: não precisa escanear o QR de novo</span></div></button>'); if ($('#inst')) $('#inst').onclick = instalar;
+ $('#m').onclick = () => lista('mesa'); $('#c').onclick = () => lista('comanda'); $('#pr').onclick = listaProntos;
+ // Loja que usa só mesa (ou só comanda): o outro botão some.
+ api('/dados').then(d => { dados = d; if (d.modos) { if ($('#m') && !d.modos.mesa) $('#m').style.display = 'none'; if ($('#c') && !d.modos.comanda) $('#c').style.display = 'none'; } }).catch(() => {});
+}
+async function lista(tipo) {
+ const nome = tipo === 'mesa' ? 'mesa' : 'comanda', plural = tipo === 'mesa' ? 'Mesas' : 'Comandas';
+ cab(plural, inicio, ''); $('#tela').innerHTML = `<div class="card"><div class="linha"><input id="n" placeholder="Número ou nome da ${nome}"><button class="p" id="ir">+</button></div></div><small style="color:#6b5f87">${plural.toUpperCase()} ABERTAS</small><div class="mesas" id="g" style="margin-top:8px"></div>`;
+ let ult = []; const abrir = () => { const n = $('#n').value.trim(); if (!n) return; const c = ult.find(x => String(x.numero) === n) || ult.find(x => x.nome && x.nome.toLowerCase().includes(n.toLowerCase())); editar(tipo, c ? c.numero : n); }; $('#n').oninput = () => { const f = $('#n').value.trim().toLowerCase(); $('#g').querySelectorAll('[data-n]').forEach(b => { b.style.display = !f || b.dataset.n.toLowerCase().includes(f) || b.textContent.toLowerCase().includes(f) ? '' : 'none'; }); }; $('#ir').onclick = abrir; $('#n').onkeydown = e => e.key === 'Enter' && abrir();
+ const carregar = async () => { try { const r = await api('/contas?tipo=' + tipo); ult = r.contas; const f = $('#n').value.trim().toLowerCase(), cs = f ? r.contas.filter(c => String(c.numero).includes(f) || (c.nome || '').toLowerCase().includes(f)) : r.contas; $('#g').innerHTML = cs.length ? cs.map(c => `<button class="mesa ${c.minutos > 45 ? 'v' : ''}" data-n="${esc(c.numero)}">${c.mobile ? '<span class="m">📱</span>' : ''}${c.preFechada ? '<span class="m" style="right:auto;left:8px">$</span>' : ''}<div class="t">${tipo === 'mesa' ? '◍' : '◒'}</div><b>${esc(c.nome || (tipo === 'mesa' ? 'Mesa ' : 'Comanda ') + c.numero)}</b><small>${brl(c.total)}</small><small>${Math.floor(c.minutos / 60)}:${String(c.minutos % 60).padStart(2, '0')}</small></button>`).join('') : '<div class="vazio" style="grid-column:1/-1">Nenhuma aberta.</div>'; for (const b of $('#g').querySelectorAll('[data-n]')) b.onclick = () => editar(tipo, b.dataset.n); } catch (e) { $('#g').innerHTML = `<p class="erro">${esc(e.message)}</p>`; } };
+ carregar(); tmr = setInterval(carregar, 8000);
+}
+// ----- edição -----
+async function editar(tipo, numero) {
+ try { if (!dados) dados = await api('/dados'); const r = await api(`/conta?tipo=${tipo}&numero=${encodeURIComponent(numero)}`); salvos = r.itens; ctx = {tipo, numero, pre:r.conta?.preFechada}; rascunho = []; tela(); } catch (e) { aviso(e.message); }
+}
+// Permissões do cargo do garçom (Configurações › Permissões da mesa, na 2kStore).
+const podeM = item => !dados?.permissoes || dados.permissoes.includes(item);
+async function cancelarItem(id) {
+ const i = salvos.find(x => x.id === id); if (!i) return;
+ const motivo = prompt(`Cancelar ${i.qtd}x ${i.descricao}? Informe o motivo:`); if (!motivo || motivo.trim().length < 3) return;
+ try { await api('/cancelar', {id, motivo}); aviso('Item cancelado.'); editar(ctx.tipo, ctx.numero); } catch (e) { aviso(e.message); }
+}
+async function transferir() {
+ const para = prompt(`Transferir a ${ctx.tipo} ${ctx.numero} para qual número?`); if (!para || !para.trim()) return;
+ try { const r = await api('/transferir', {tipo:ctx.tipo, de:ctx.numero, para:para.trim()}); aviso(r.juntou ? `Juntou com a ${ctx.tipo} ${para}.` : `Agora é a ${ctx.tipo} ${para}.`); editar(ctx.tipo, para.trim()); } catch (e) { aviso(e.message); }
+}
+const totalGeral = () => salvos.reduce((s, i) => s + Math.round(i.qtd * i.preco), 0) + rascunho.reduce((s, i) => s + Math.round(i.qtd * i.preco), 0);
+function tela() {
+ const nome = ctx.tipo === 'mesa' ? 'MESA' : 'COMANDA';
+ cab(`<small>${ctx.pre ? 'Pré-fechada' : 'Editando'}</small>${nome} ${esc(ctx.numero)}`, () => lista(ctx.tipo));
+ $('#tela').innerHTML = `<div class="card"><div class="linha"><input id="cod" placeholder="Código do produto" ${ctx.pre ? 'disabled' : ''}><button class="p" id="add">+ Add</button><button class="s" id="bus">🔍</button></div></div>
+ <div class="linha" style="margin-bottom:12px"><button class="tracejado" id="cat">▦ Por categoria</button><button class="tracejado" id="fra">◔ Fracionado</button></div>
+ <div class="card"><small>VENDEDOR</small><br><b>#${esc(usuario.codigo)} — ${esc(usuario.nome)}</b></div><small style="color:#6b5f87">ITENS (${salvos.length + rascunho.length})</small><div id="it" style="margin-top:8px"></div>`;
+ desenhar(); $('#add').onclick = () => porCodigo(); $('#cod').onkeydown = e => e.key === 'Enter' && porCodigo(); $('#bus').onclick = () => buscar($('#cod').value); $('#cat').onclick = categorias; $('#fra').onclick = () => modal('Fracionamento', '<p style="text-align:center;color:#6b5f87">Nenhum grupo de fracionamento disponível.</p>');
+}
+function desenhar() {
+ const salvosH = salvos.map(i => `<div class="card trava item"><div><div class="n">${esc(i.descricao)}<span class="tag">enviado</span></div><div class="d">${brl(i.preco)} un. · ${i.qtd}x · ${esc(i.atendente || '')}</div>${i.obs ? `<div class="d">${esc(i.obs)}</div>` : ''}</div><b>${brl(Math.round(i.qtd * i.preco))}${podeM('Cancelar item') && !ctx.pre ? `<br><button type="button" class="s" style="padding:4px 8px;margin-top:4px;font-size:12px" data-cx="${esc(i.id)}">Cancelar</button>` : ''}</b></div>`).join('');
+ const novos = rascunho.map((i, n) => `<div class="card"><div class="item"><div><div class="n">${esc(i.descricao)}</div><div class="d">${brl(i.preco)} un.</div></div><button style="background:none;border:0;color:#c62828;font-size:18px" data-x="${n}">🗑</button></div><div class="linha" style="align-items:center;justify-content:space-between;margin:8px 0"><div class="qtd"><button data-m="${n}">−</button><span>${i.qtd}</span><button class="mais" data-p="${n}">+</button></div><b style="color:#6b4fc0">${brl(Math.round(i.qtd * i.preco))}</b></div><input data-o="${n}" placeholder="Observação do item" value="${esc(i.obs)}" maxlength="80"></div>`).join('');
+ $('#it').innerHTML = (salvosH + novos) || '<div class="vazio">Adicione produtos pelo código ou busca.</div>';
+ for (const b of $('#it').querySelectorAll('[data-x]')) b.onclick = () => { rascunho.splice(+b.dataset.x, 1); tela(); };
+ for (const b of $('#it').querySelectorAll('[data-m]')) b.onclick = () => { const i = rascunho[+b.dataset.m]; if (i.qtd > 1) i.qtd--; else rascunho.splice(+b.dataset.m, 1); tela(); };
+ for (const b of $('#it').querySelectorAll('[data-p]')) b.onclick = () => { rascunho[+b.dataset.p].qtd++; tela(); };
+ for (const b of $('#it').querySelectorAll('[data-o]')) b.oninput = () => { rascunho[+b.dataset.o].obs = b.value; };
+ const r = $('#rod'); r.hidden = false; r.innerHTML = `<div><small>Total</small><b>${brl(totalGeral())}</b></div><div class="linha">${salvos.length && !ctx.pre && podeM('Transferir mesa') ? '<button class="s" id="tf" title="Transferir">⇄</button>' : ''}${salvos.length && !ctx.pre && podeM('Pré-fechamento') ? '<button class="s" id="pf">Pedir conta</button>' : ''}<button class="p" id="sv" ${rascunho.length && !ctx.pre && podeM('Lançar pedido') ? '' : 'disabled'}>💾 Salvar ${ctx.tipo}</button></div>`;
+ $('#sv').onclick = salvar; if ($('#pf')) $('#pf').onclick = pedirConta; if ($('#tf')) $('#tf').onclick = transferir;
+ for (const b of $('#it').querySelectorAll('[data-cx]')) b.onclick = () => cancelarItem(b.dataset.cx);
+}
+// Pizza por tamanho: pergunta o tamanho antes de pôr no pedido. Produto fora do dia de venda não entra. Devolve false se ficou esperando o tamanho.
+function adicionar(p, q = 1, t = null) {
+ if (p.bloq) { aviso(p.bloq); return true; }
+ if (p.tamanhos?.length && !t) {
+  modal(`Tamanho · ${p.descricao}`, p.tamanhos.map((x, n) => `<button class="lp" data-tm="${n}"><div><b>${esc(x.nome)}</b></div><span class="pr">${brl(x.preco)}</span></button>`).join(''));
+  for (const b of $('#dlgC').querySelectorAll('[data-tm]')) b.onclick = () => { adicionar(p, q, p.tamanhos[+b.dataset.tm]); aviso('Adicionado.'); $('#dlg').close(); tela(); };
+  return false;
+ }
+ const tam = t?.sigla || '', i = rascunho.find(x => x.produtoId === p.id && (x.tamanho || '') === tam && !x.obs);
+ if (i) i.qtd += q; else rascunho.push({uid:crypto.randomUUID().replace(/-/g, '').slice(0, 20), produtoId:p.id, tamanho:tam, descricao:t ? `${p.descricao} (${t.nome})` : p.descricao, preco:t ? t.preco : p.preco, qtd:q, obs:''});
+ return true;
+}
+function porCodigo() { const t = $('#cod').value.trim().toLowerCase(); if (!t) return; const p = dados.produtos.find(x => x.codigo === t || (x.barras && x.barras === t)); if (p) { if (adicionar(p)) tela(); } else buscar(t); }
+function modal(titulo, html, voltar) { $('#dlgT').textContent = titulo; $('#dlgC').innerHTML = html; $('#dlgV').hidden = !voltar; $('#dlgV').onclick = voltar || null; $('#dlgX').onclick = () => $('#dlg').close(); if (!$('#dlg').open) $('#dlg').showModal(); }
+function listaProdutos(l, comQtd) {
+ return l.length ? l.slice(0, 80).map((p, n) => comQtd ? `<div class="card"><div class="lp" style="border:0;padding:0;cursor:default"><div><small>#${esc(p.codigo)}</small>${esc(p.descricao)}</div><span class="pr">${brl(p.preco)}</span></div><div class="linha" style="margin-top:8px"><div class="qtd"><button data-mq="${n}">−</button><span id="q${n}">1</span><button class="mais" data-pq="${n}">+</button></div><button class="p" style="flex:1" data-ad="${n}">+ Adicionar</button></div></div>` : `<button class="lp" data-ad="${n}"><div><small>#${esc(p.codigo)}</small>${esc(p.descricao)}</div><span class="pr">${brl(p.preco)}</span></button>`).join('') : '<p class="vazio">Nenhum produto.</p>';
+}
+function ligarLista(l, comQtd) {
+ const q = {}; for (const b of $('#dlgC').querySelectorAll('[data-pq]')) b.onclick = () => { q[b.dataset.pq] = (q[b.dataset.pq] || 1) + 1; $('#q' + b.dataset.pq).textContent = q[b.dataset.pq]; };
+ for (const b of $('#dlgC').querySelectorAll('[data-mq]')) b.onclick = () => { q[b.dataset.mq] = Math.max(1, (q[b.dataset.mq] || 1) - 1); $('#q' + b.dataset.mq).textContent = q[b.dataset.mq]; };
+ for (const b of $('#dlgC').querySelectorAll('[data-ad]')) b.onclick = () => { if (!adicionar(l[+b.dataset.ad], comQtd ? (q[b.dataset.ad] || 1) : 1)) return; aviso('Adicionado.'); if (!comQtd) { $('#dlg').close(); tela(); } else desenhar(); };
+}
+function buscar(t0 = '') {
+ modal('Buscar produto', `<div class="linha"><input id="bq" value="${esc(t0)}" placeholder="Nome ou código" autofocus><button class="p" id="bg">🔍</button></div><div id="br" style="margin-top:10px"></div>`);
+ const f = () => { const t = $('#bq').value.trim().toLowerCase(), l = t ? dados.produtos.filter(p => p.descricao.toLowerCase().includes(t) || p.codigo === t || p.barras === t) : []; $('#br').innerHTML = listaProdutos(l, false); ligarLista(l, false); };
+ $('#bg').onclick = f; $('#bq').oninput = f; $('#bq').onkeydown = e => e.key === 'Enter' && f(); if (t0) f();
+}
+function categorias() {
+ modal('Categorias', dados.categorias.map(c => `<button class="lp" data-c="${esc(c.id)}"><b>${esc(c.nome)}</b><span>›</span></button>`).join('') || '<p class="vazio">Sem categorias.</p>');
+ for (const b of $('#dlgC').querySelectorAll('[data-c]')) b.onclick = () => { const c = dados.categorias.find(x => x.id === b.dataset.c), l = dados.produtos.filter(p => p.categoriaId === c.id); modal(c.nome, listaProdutos(l, true) + '<button class="p" style="width:100%" id="ok">Concluir</button>', categorias); ligarLista(l, true); $('#ok').onclick = () => { $('#dlg').close(); tela(); }; };
+}
+async function salvar() { try { await api('/salvar', {tipo:ctx.tipo, numero:ctx.numero, itens:rascunho.map(i => ({uid:i.uid, produtoId:i.produtoId, tamanho:i.tamanho || '', qtd:i.qtd, obs:i.obs}))}); aviso('Salvo e enviado ao caixa.'); lista(ctx.tipo); } catch (e) { aviso(e.message); } }
+async function pedirConta() { if (!confirm('Pedir a conta? O caixa será avisado e novos lançamentos serão bloqueados.')) return; try { await api('/prefechar', {tipo:ctx.tipo, numero:ctx.numero}); aviso('Conta pedida.'); lista(ctx.tipo); } catch (e) { aviso(e.message); } }
+if (sessao && usuario) inicio(); else loginCodigo();
+</script><script>
+// Erros desta página: aparecem com botão para copiar e enviar ao suporte K'INFOR / colar na Claude.
+(()=>{function mostra(m,d){const t=location.pathname+' · '+navigator.userAgent+' · '+new Date().toLocaleString('pt-BR')+'\n'+m+(d?'\n'+d:'');let b=document.getElementById('errBug');if(!b){b=document.createElement('div');b.id='errBug';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;background:#7a1c1c;color:#fff;padding:10px 12px;border-radius:12px;z-index:99;font:14px system-ui';document.body.append(b)}b.innerHTML='Algo deu errado nesta página. <button style="margin-left:8px;padding:6px 12px;border-radius:8px;border:0">Copiar erro</button>';b.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}b.textContent='Erro copiado. Envie ao suporte.';setTimeout(()=>b.remove(),3500)}}
+addEventListener('error',e=>{if(e.error&&e.error.name!=='Error')mostra(e.message,e.error.stack)});addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.name&&r.name!=='Error'&&r.name!=='AbortError')mostra(String(r.message||r),r.stack)})})();
+</script></body></html>

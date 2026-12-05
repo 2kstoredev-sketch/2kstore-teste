@@ -1,0 +1,4 @@
+saida/
+baixados/
+terceiros/*
+!terceiros/LEIA-ME.txt

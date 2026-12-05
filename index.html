@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2kStore · Retaguarda</title>
+<script>
+// Aplica a aparência escolhida antes de desenhar a página, para não piscar.
+try {
+ const d = document.documentElement, g = k => localStorage.getItem(k);
+ d.dataset.layout = g('2kstore.layout') || 'mosaico';
+ d.dataset.modelo = g('2kstore.modelo') || (d.dataset.layout.startsWith('mosaico') ? 'mosaico' : 'cartoes');
+ if (g('2kstore.cantos') && g('2kstore.cantos') !== 'tema') d.dataset.cantos = g('2kstore.cantos');
+ d.dataset.animacoes = g('2kstore.animacoes') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+ d.dataset.mascote = g('2kstore.mascote') || 'on';
+ d.dataset.abertura = g('2kstore.abertura') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+} catch {}
+</script>
+<link rel="icon" href="assets/icones/2kstore-256.png" type="image/png" id="icone">
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/telas.css">
+<link rel="stylesheet" href="css/pdv.css">
+</head>
+<body class="sem-sessao">
+<div id="acesso" aria-live="polite"></div>
+<header class="topo" id="topo"><button class="primario" id="btnNota" type="button">NOTA FISCAL</button><input id="busca" type="search" placeholder="Procurando algo?" autocomplete="off" aria-label="Buscar"></header>
+<main id="tela"></main>
+<footer class="rodape" id="rodape"></footer>
+<div id="aviso" role="status" hidden></div>
+<script src="js/nucleo.js"></script>
+<script>
+// Os módulos só carregam depois que o armazenamento (localStorage + IndexedDB) está pronto.
+// MÓDULO NOVO: acrescente o arquivo nesta lista, na ordem em que deve carregar (não use <script src> solto aqui embaixo).
+armazem.iniciar([
+ 'js/calculos.js',
+ 'js/temas.js',
+ 'js/icones.js',
+ 'js/cadastros.js',
+ 'js/produtos.js',
+ 'js/regras-cardapio.js',
+ 'js/modulos.js',
+ 'js/produto-janela.js',
+ 'js/impressao.js',
+ 'js/recibo.js',
+ 'js/qrcode.js',
+ 'js/documentos.js',
+ 'js/auditoria.js',
+ 'assets/marca.js',
+ 'js/modelos-doc.js',
+ 'js/relatorios.js',
+ 'js/relatorios-gestao.js',
+ 'js/financeiro.js',
+ 'js/agenda.js',
+ 'js/estoque.js',
+ 'js/ponto.js',
+ 'js/ponto-arquivos.js',
+ 'js/apis.js',
+ 'js/fiscal.js',
+ 'js/tributos-aprox.js',
+ 'js/fiscal-padrao.js',
+ 'js/integracoes.js',
+ 'js/erros.js',
+ 'js/rodape.js',
+ 'js/producao.js',
+ 'js/pix.js',
+ 'js/pdv.js',
+ 'js/pix-pdv.js',
+ 'js/pdv-caixa.js',
+ 'js/balanca.js',
+ 'js/servico.js',
+ 'js/salao.js',
+ 'js/delivery.js',
+ 'js/fiscal-extra.js',
+ 'js/solicitacoes-fiscais.js',
+ 'js/fiscal-eventos.js',
+ 'js/pdv-extra.js',
+ 'js/pdv-envio.js',
+ 'js/pdv-fidelidade.js',
+ 'js/pdv-seguranca.js',
+ 'js/chamadas.js',
+ 'js/os.js',
+ 'js/nfse.js',
+ 'js/entrega.js',
+ 'js/backup.js',
+ 'js/tef.js',
+ 'js/migracao.js',
+ 'js/leitor-fdb.js',
+ 'js/leitor-pgdump.js',
+ 'js/migracao-kstore.js',
+ 'js/migracao-rp.js',
+ 'js/historico.js',
+ 'js/contabilidade.js',
+ 'js/acesso.js',
+ 'js/catalogo-modulos.js',
+ 'js/licenca.js',
+ 'js/implantacao.js',
+ 'js/relatorios-servicos.js',
+ 'js/ajuda.js',
+ 'js/app.js'
+]);
+</script>
+</body>
+</html>
