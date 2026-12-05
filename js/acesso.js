@@ -90,7 +90,7 @@ const painelDecor = `<div class="acesso-direita" aria-hidden="true"><img src="as
  <h2>${marcaNome()}</h2><p>Gestão para restaurantes, lanchonetes e delivery.</p>
  <ul><li>Retaguarda no computador e na web</li><li>PDV, mesas, comandas e KDS</li><li>Delivery e cardápio digital</li><li>Estoque, financeiro e notas fiscais</li></ul></div>`;
 const cabecaMarca = `<div class="acesso-marca"><strong>${marcaNome()}</strong><span>Retaguarda · versão ${esc(versao)}</span></div>`;
-const rodapeAcesso = `<div class="acesso-rodape">${esc(config.empresa)}<br>${esc(config.telefones)} · ${esc(config.site)}<br>2kStore versão ${esc(versao)}</div>`;
+const rodapeAcesso = `<div class="acesso-rodape">${esc(config.empresa)}<br>${esc(config.telefones)} · ${esc(config.site)}<br>2kStore versão ${esc(versao)}<br>© 2026 K'INFOR · Todos os direitos reservados</div>`;
 
 // Fundo com losangos coloridos que sobem devagar. Só aparece com a animação de abertura ligada (veja Configurações).
 const fundoMosaico = `<div class="fundo-mosaico" aria-hidden="true">${['#2f7bff','#1fcf7a','#ffd200','#ff7a18','#ff3ea5','#b13cff','#19b5fe','#ff3d3d'].map((c, n) => `<i style="--c:${c};--x:${8 + n * 12}%;--d:${(n * 1.3 % 5).toFixed(1)}s;--t:${9 + n % 4 * 2}s;--s:${26 + n % 3 * 14}px"></i>`).join('')}</div>`;
