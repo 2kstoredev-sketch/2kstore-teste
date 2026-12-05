@@ -4,7 +4,8 @@
 
 const versao = '0.52.0';
 // Dados provisórios da empresa e da licença. A validade passa a vir do painel de chaves.
-const config = {empresa:'KINFOR SISTEMA DE PDV E DELIVERY', marca:'K’INFOR Sistema PDV e Delivery', telefones:'(85) 98765-3651 | Financeiro (85) 98590-9766', instagram:'@kinforsistema', site:'www.kinfor.com.br', unidade:'FABRICA', whatsapp:'5585987653651', whatsappFinanceiro:'5585985909766', licencaVence:'2026-12-03'};
+// AMBIENTE DE TESTE (somente o repositório 2kstore-teste): validade de demonstração longa e unidade identificada como teste, para o Gleison conseguir abrir e avaliar. A lógica oficial de licenciamento não foi alterada.
+const config = {empresa:'KINFOR SISTEMA DE PDV E DELIVERY', marca:'K’INFOR Sistema PDV e Delivery', telefones:'(85) 98765-3651 | Financeiro (85) 98590-9766', instagram:'@kinforsistema', site:'www.kinfor.com.br', unidade:'AMBIENTE DE TESTE', whatsapp:'5585987653651', whatsappFinanceiro:'5585985909766', licencaVence:'2027-12-31'};
 
 const el = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
