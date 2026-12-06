@@ -65,16 +65,16 @@ const kzSalvarVisitas = () => { try { localStorage.setItem(kzChaves.visitas, JSO
 // ---------- dicas e problemas do LOGIN (piloto) ----------
 const kzDicas = [
  {t:'Oi! Eu sou o K’Zinho, seu ajudante! Toque em mim que eu te mostro os caminhos.', emote:'aceno'},
- {t:'O código 0 é o administrador — usuário master.', emote:'apontar', alvo:'#lCodigo'},
- {t:'O usuário 0 entra com a senha do dia. Se ele tiver uma senha própria, ela também vale!', emote:'apontar', alvo:'#lSenha'},
+ {t:'O código 0 é o administrador da loja — o usuário master dela.', emote:'apontar', alvo:'#lCodigo'},
+ {t:'Cada usuário entra com a própria senha. Quem define e troca as senhas é o administrador, em Configurações › Usuários.', emote:'apontar', alvo:'#lSenha'},
  {t:'O gerente (código 1) nasce sem senha: quem define é o administrador, em Configurações › Usuários.', emote:'pensar'},
  {t:'Digitou o código, eu já preencho o usuário para você. E vale o contrário também!', emote:'rir'},
  {t:'Errou a senha algumas vezes? O sistema faz uma pausinha de 1 minuto. Respira fundo e tenta de novo.', emote:'pensar'},
  {t:'Travou em alguma coisa? Toque em “Chamar o suporte” aqui embaixo que eu já levo a mensagem prontinha para a K’Infor.', emote:'comemorar'}
 ];
 const kzProblemasLogin = [
- {id:'entrar', rotulo:'Não consigo entrar', dica:'Confere comigo: o código 0 é o master, o usuário 0 entra com a senha do dia — e veja se o Caps Lock está ligado, porque a senha diferencia maiúsculas de minúsculas!'},
- {id:'senha', rotulo:'Esqueci a senha', dica:'Quem redefine a senha é o administrador (usuário 0): ele entra com a senha do dia e ajusta a sua em Configurações › Usuários.'},
+ {id:'entrar', rotulo:'Não consigo entrar', dica:'Confere comigo: o código 0 é o administrador da loja — e veja se o Caps Lock está ligado, porque a senha diferencia maiúsculas de minúsculas!'},
+ {id:'senha', rotulo:'Esqueci a senha', dica:'Quem redefine a senha é o administrador (usuário 0), em Configurações › Usuários. Se ninguém souber a senha do administrador, chama o suporte da K’INFOR no WhatsApp que a gente resolve.'},
  {id:'travando', rotulo:'Sistema travando', dica:'Fecha e abre a 2kStore de novo. Se o computador estiver lento, desligue a animação de abertura e a minha animação aqui embaixo, que já ajuda.'},
  {id:'outro', rotulo:'Outro problema', dica:''}
 ];

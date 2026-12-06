@@ -10,7 +10,7 @@ const MAX_TENTATIVAS = 5, SEGUNDOS_BLOQUEIO = 60;
 
 // ---------- sessão e permissões ----------
 function sessaoAtual() {
- try { const id = sessionStorage.getItem(chaveSessao); const u = id && tabUsuarios.porId(id); return u && u.ativo !== false ? (u.codigo === 0 ? {...u, perfil:'admin'} : u) : null; } catch { return null; }
+ try { const id = sessionStorage.getItem(chaveSessao); if (id === USUARIO_SUPORTE_ID) return usuarioSuporte(); const u = id && tabUsuarios.porId(id); return u && u.ativo !== false ? (u.codigo === 0 ? {...u, perfil:'admin'} : u) : null; } catch { return null; }
 }
 function pode(acao) {
  const p = sessaoAtual()?.perfil;
@@ -60,9 +60,11 @@ function erroSenha(s) {
  return '';
 }
 
-// ---------- usuário 0 (mesma regra do KPix) ----------
-// O usuário 0 é sempre administrador e entra com a senha do dia: DDMM (dia e mês de hoje) + a parte secreta conhecida só por você.
-// O sistema guarda apenas o resumo (SHA-256) dessa parte, nunca a senha. Também pode ter uma senha própria, além da do dia.
+// ---------- senha do dia (acesso do suporte) ----------
+// A senha do dia é DDMM (dia e mês de hoje) + a parte secreta conhecida só pela K'infor.
+// O sistema guarda apenas o resumo (SHA-256) dessa parte, nunca a senha.
+// Quem entra com ela é o usuário zero de suporte (logo abaixo) — o usuário 0 da loja é o
+// administrador do cliente e entra com a senha própria dele, como qualquer outro usuário.
 async function senhaDoDia(senha) {
  const dia = hoje();
  if (senha.slice(0, 4) !== dia.slice(8, 10) + dia.slice(5, 7)) return false;
@@ -70,7 +72,14 @@ async function senhaDoDia(senha) {
  const resumo = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(senha.slice(4)));
  return paraHex(resumo) === 'cff1206d3d322168b4a60425ec14f63adb2a3d9571ad8b1e54eebf35e3932bab';
 }
-// Dois usuários já vêm definidos: 0 (administrador, senha do dia) e 1 (gerente, sem senha até o 0 definir).
+// ---------- usuário zero de suporte (P20 da Política Padrão) ----------
+// Acesso permanente da equipe K'infor, SEPARADO do administrador da loja: não é um cadastro —
+// não fica na tabela de usuários. Por isso ele não aparece na gestão de usuários, não entra no
+// backup e o cliente não consegue criar, alterar nem excluir. Só entra com a senha do dia.
+const USUARIO_SUPORTE_ID = 'u-suporte', USUARIO_SUPORTE_LOGIN = 'suporte.kinfor';
+const usuarioSuporte = () => ({id:USUARIO_SUPORTE_ID, usuario:USUARIO_SUPORTE_LOGIN, nome:'Suporte K’INFOR', perfil:'admin', ativo:true, suporte:true});
+
+// Dois usuários já vêm definidos: 0 (administrador da loja) e 1 (gerente, sem senha até o 0 definir).
 function semearUsuarios() {
  const t = tabUsuarios.todos();
  if (!t.some(u => u.codigo === 0)) tabUsuarios.salvar({id:'u-0', codigo:0, usuario:'master', nome:'Administrador K’INFOR', perfil:'admin', ativo:true, fixo:true});
@@ -158,15 +167,16 @@ function mostrarLogin() {
    const nome = usu.value.trim(), senha = sen.value;
    if (!nome) { erro.textContent = 'Informe o usuário (ou o código).'; usu.focus(); return; }
    if (!senha) { erro.textContent = 'Informe a senha.'; sen.focus(); return; }
-   const u = ativos().find(x => norm(x.usuario) === norm(nome));
+   const ehSuporte = norm(nome) === USUARIO_SUPORTE_LOGIN;
+   const u = ehSuporte ? usuarioSuporte() : ativos().find(x => norm(x.usuario) === norm(nome));
    // Mesmo sem usuário, a conta de espera de tempo é parecida para não revelar se o usuário existe.
-   const doDia = u?.codigo === 0 && await senhaDoDia(senha);
+   const doDia = ehSuporte && await senhaDoDia(senha);
    const ok = u ? (doDia || (!!u.hash && await conferirSenha(u, senha))) : (await hashSenha(senha, 'x', algoritmoAtual()), false);
-   if (!ok && u && !u.hash && u.codigo !== 0) { erro.textContent = 'Este usuário ainda não tem senha. Entre com o usuário 0 e defina em Configurações > Usuários.'; orientar('login', erro.textContent, false); sen.value = ''; return; }
-   if (!ok) { falhou(); const m = u?.codigo === 0 ? 'Senha incorreta. O usuário 0 entra com a senha do dia ou com a senha própria.' : 'Usuário ou senha incorretos.'; orientar('login', m, false); sen.value = ''; erro.textContent = segundosBloqueado() > 0 ? '' : m; atualizarBloqueio(); sen.focus(); return; }
+   if (!ok && u && !u.hash && !ehSuporte) { erro.textContent = 'Este usuário ainda não tem senha. Um administrador define em Configurações › Usuários — ou chame o suporte da K’INFOR.'; orientar('login', erro.textContent, false); sen.value = ''; return; }
+   if (!ok) { falhou(); const m = 'Usuário ou senha incorretos.'; orientar('login', m, false); sen.value = ''; erro.textContent = segundosBloqueado() > 0 ? '' : m; atualizarBloqueio(); sen.focus(); return; }
    zerarBloqueio();
    try { sessionStorage.setItem(chaveSessao, u.id); } catch { throw new Error('O navegador não permitiu guardar a sessão.'); }
-   u.ultimoAcesso = new Date().toISOString(); tabUsuarios.salvar(u);
+   if (!ehSuporte) { u.ultimoAcesso = new Date().toISOString(); tabUsuarios.salvar(u); }
    entrarNoSistema();
   });
  };
@@ -178,6 +188,7 @@ function mostrarLogin() {
 function entrarNoSistema() {
  document.body.classList.remove('sem-sessao');
  el('acesso').innerHTML = ''; el('acesso').hidden = true;
+ try { metricasRecalcular(); } catch {} // retrato da instalação em dia a cada abertura de sessão (js/metricas.js)
  iniciarApp();
 }
 async function sair(pedir = true) {
@@ -204,15 +215,14 @@ document.body.insertAdjacentHTML('beforeend', `<dialog id="dlgUsuario" class="me
  <div class="rodape-dlg"><button type="button" id="uCancelar">Cancelar <kbd>Esc</kbd></button><button class="primario" type="submit">Salvar <kbd>F10</kbd></button></div></form></dialog>`);
 let usuarioEdicao = null;
 function abrirUsuario(u) {
+ if (u?.suporte) return; // o usuário zero de suporte não é cadastro: não se abre para edição
  usuarioEdicao = u;
  el('uTitulo').textContent = u ? 'Alterar usuário' : 'Novo usuário';
  el('uCodigo').value = u ? u.codigo : String(tabUsuarios.todos().reduce((m, x) => Math.max(m, x.codigo), 0) + 1);
  el('uPerfil').value = u?.perfil ?? 'operador';
  el('uCargo').innerHTML = '<option value="">Pelo perfil (Gerente ou Operador)</option>' + (() => { try { return tabela('cargos').todos().map(c => `<option ${u?.cargo === c.nome ? 'selected' : ''}>${esc(c.nome)}</option>`).join(''); } catch { return ''; } })(); el('uNome').value = u?.nome ?? ''; el('uUsuario').value = u?.usuario ?? ''; el('uAtivo').checked = u ? u.ativo !== false : true;
  el('uSenha').value = ''; el('uSenha2').value = ''; el('uErro').textContent = '';
- const zero = u?.codigo === 0;
- for (const id of ['uPerfil', 'uNome', 'uUsuario', 'uAtivo']) el(id).disabled = zero;
- el('uDica').textContent = zero ? 'O usuário 0 sempre entra com a senha do dia. Se quiser, defina também uma senha própria (opcional).' : u && u.hash ? 'Deixe a senha em branco para manter a atual.' : 'Defina a senha deste usuário para ele poder entrar (mínimo de 6 caracteres).';
+ el('uDica').textContent = u && u.hash ? 'Deixe a senha em branco para manter a atual.' : 'Defina a senha deste usuário para ele poder entrar (mínimo de 6 caracteres).';
  abrirDialogo(el('dlgUsuario')); el('uNome').focus();
 }
 el('uCancelar').onclick = () => el('dlgUsuario').close();
@@ -221,17 +231,16 @@ el('formUsuario').onsubmit = e => {
  e.preventDefault();
  seguro('usuarios', async () => {
   const erro = m => { el('uErro').textContent = m; orientar('usuarios', m, false); return null; };
-  const zero = usuarioEdicao?.codigo === 0;
   const nome = el('uNome').value.trim().replace(/\s+/g, ' '), usuario = el('uUsuario').value.trim(), s1 = el('uSenha').value, s2 = el('uSenha2').value, ativo = el('uAtivo').checked, perfil = el('uPerfil').value;
   const todos = tabUsuarios.todos();
   if (nome.length < 3) return erro('Informe o nome completo.');
   if (!/^[A-Za-z0-9._-]{3,30}$/.test(usuario)) return erro('O usuário tem de 3 a 30 letras, números, ponto, hífen ou sublinhado (sem espaço nem acento).');
+  if (norm(usuario) === USUARIO_SUPORTE_LOGIN) return erro('Este nome de usuário é reservado ao suporte da K’INFOR.');
   if (todos.some(x => x.id !== usuarioEdicao?.id && norm(x.usuario) === norm(usuario))) return erro('Já existe um usuário com este nome.');
-  if (!usuarioEdicao || s1 || s2 || (!zero && !usuarioEdicao.hash && ativo)) { const m = erroSenha(s1); if (m) return erro(m); if (s1 !== s2) return erro('As duas senhas não são iguais.'); }
+  if (!usuarioEdicao || s1 || s2 || (!usuarioEdicao.hash && ativo)) { const m = erroSenha(s1); if (m) return erro(m); if (s1 !== s2) return erro('As duas senhas não são iguais.'); }
   const outrosAdmins = todos.filter(x => x.id !== usuarioEdicao?.id && x.perfil === 'admin' && x.ativo !== false).length;
   if (usuarioEdicao && !outrosAdmins && (perfil !== 'admin' || !ativo)) return erro('O sistema precisa de pelo menos um administrador ativo.');
   const reg = {...(usuarioEdicao ?? {id:novoId()}), codigo:Number(el('uCodigo').value), usuario, nome, perfil, ativo, cargo:el('uCargo').value};
-  if (zero) { reg.perfil = 'admin'; reg.ativo = true; reg.usuario = usuarioEdicao.usuario; reg.nome = usuarioEdicao.nome; }
   if (s1) Object.assign(reg, await montarSenha(s1));
   tabUsuarios.salvar(reg); el('dlgUsuario').close(); aviso('Usuário salvo.'); if (location.hash === '#configuracoes') telaConfiguracoes();
  });
@@ -241,7 +250,7 @@ function usuariosHtml() {
  const l = [...tabUsuarios.todos()].sort((a, b) => a.codigo - b.codigo), eu = sessaoAtual();
  return `<h2>Usuários</h2><p class="muted">Quem pode entrar no sistema. Administrador vê tudo; gerente pode excluir cadastros; operador só cadastra e consulta.</p>
  <div class="acoes" style="margin-bottom:12px"><button class="btn-barra primario" id="uNovo" type="button">${bi.novo}<span>Novo usuário</span></button></div>
- <div class="tabela-area"><table><thead><tr><th>Cód.</th><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>${l.map(u => `<tr><td>${u.codigo}</td><td>${esc(u.nome)}</td><td>${esc(u.usuario)}</td><td>${esc(perfilRotulo(u.perfil))}</td><td>${u.codigo === 0 ? 'Fixo (senha do dia)' : !u.hash ? 'Sem senha' : u.ativo !== false ? 'Ativo' : 'Inativo'}</td><td>${esc(dataHoraBr(u.ultimoAcesso))}</td><td class="acoes"><button type="button" class="lnk-acao" data-usuario="${esc(u.id)}" aria-label="Alterar ${esc(u.nome)}" title="Alterar">${bi.alterar}</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="tabela-area"><table><thead><tr><th>Cód.</th><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody>${l.map(u => `<tr><td>${u.codigo}</td><td>${esc(u.nome)}</td><td>${esc(u.usuario)}</td><td>${esc(perfilRotulo(u.perfil))}</td><td>${!u.hash ? 'Sem senha' : u.ativo !== false ? 'Ativo' : 'Inativo'}</td><td>${esc(dataHoraBr(u.ultimoAcesso))}</td><td class="acoes"><button type="button" class="lnk-acao" data-usuario="${esc(u.id)}" aria-label="Alterar ${esc(u.nome)}" title="Alterar">${bi.alterar}</button></td></tr>`).join('')}</tbody></table></div>
  <p class="muted">Você está como ${esc(eu?.nome ?? '')}.</p>`;
 }
 function ligarUsuarios() {

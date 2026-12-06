@@ -45,6 +45,7 @@ Rodam o sistema de verdade num navegador, com serviços simulados. Não fazem pa
 | t_mobile_perm.js | Garçom no celular: permissões do cargo, cancelar item com motivo (auditado) e transferir mesa | — |
 | t_distribuicao.py | Radar de NF-e: ciência, XML completo, entrada da nota, contas a pagar, foto/NCM/marca pelo código de barras (Cosmos simulado) | mock-acbr (`ACBR_PORTA=3479`) + ponte-acbr (`ACBR_PORTA=3479 PONTE_PORTA=3579`); sobe o 2K Service (3687) e o Cosmos falso (3986) |
 | t_ponto.py | Ponto: NSR e hash, desconsiderar, integridade, abono, banco de horas e fechamento | — |
+| t_metricas.py | Fundação da Política Padrão: contadores persistidos da instalação (P23) e usuário zero de suporte oculto e separado do admin da loja (P20) — login, gestão de usuários e desbloqueio do PDV | — |
 | t_ponto_arquivos.py | AFD e AEJ da Portaria 671: posições, CRC-16, hash encadeado, contagens e assinatura (conferidos em Python) | — |
 
 Ajuste os caminhos `/mnt/user-data/outputs/...` para a pasta onde o projeto está. Os testes da 0.20.0 recebem a pasta como argumento: `python3 testes/t_ponto.py C:/2kstore`.

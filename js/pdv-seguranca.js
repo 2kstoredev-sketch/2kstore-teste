@@ -42,7 +42,8 @@ function bloquearPdv(auto = false) {
  ov.querySelector('#bqVolta').onclick = e => { e.stopPropagation(); voltar(); };
  form.onsubmit = e => { e.preventDefault(); seguro('desbloquear', async () => {
   const u = operadorDoCaixaPdv(), s = senha.value;
-  const ok = !!u && !!s && ((u.hash && await conferirSenha(u, s)) || (u.codigo === 0 && await senhaDoDia(s)));
+  // Destrava com a senha do próprio operador — ou com a senha do dia, que é o acesso do suporte K'infor.
+  const ok = !!u && !!s && ((u.hash && await conferirSenha(u, s)) || await senhaDoDia(s).catch(() => false));
   if (!ok) { erro.textContent = 'Senha incorreta.'; senha.value = ''; senha.focus(); auditar('caixa', 'Senha errada no desbloqueio do caixa', `Caixa ${caixaNumero()}`, {gravidade:'media'}); return; }
   desbloquearPdv(u.nome);
  }); };
