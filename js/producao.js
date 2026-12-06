@@ -452,20 +452,6 @@ function abrirCubaPeso(depois) {
   }, depois});
 }
 
-// Novas telas no hub da Produção e aviso de alertas ao abrir o módulo (uma vez por conjunto de alertas/dia).
-producaoTelas.push(
- {slug:'painel-producao', nome:'Painel da produção', icone:'financeiro', abrir:telaPainelProducao},
- {slug:'alertas-config', nome:'Alertas configuráveis', icone:'config', abrir:telaAlertasProd},
- {slug:'xml-producao', nome:'XML não fiscal', icone:'notas', abrir:telaXmlProducao},
- {slug:'estoque-industrializados', nome:'Industrializados', icone:'estoque', abrir:telaEstoqueIndustrializados},
- {slug:'cubas-peso', nome:'Pesagem de cubas', icone:'balanca', abrir:telaCubasPeso}
-);
-const telaHubProducaoOriginal = telaHubProducao;
-telaHubProducao = function() {
- telaHubProducaoOriginal();
- try { const a = alertasProdAtivos(); if (a.length) { const chave = '2kstore.cfg.producao', cfgp = armazem.ler(chave, {}), ass = hoje() + ':' + a.map(x => x.produto.id).join(','); if (cfgp.alertaAss !== ass) { armazem.gravar(chave, {...cfgp, alertaAss:ass}); aviso(`Produção: ${a.length} alerta(s) ativo(s) — ${a[0].produto.descricao}${a.length > 1 ? ' e outros' : ''}. Veja em Produção › Painel da produção.`); } } } catch (e) {}
-};
-
 // ---------- menu do módulo ----------
 const producaoTelas = [
  {slug:'estoque-cozinha', nome:'Estoque da cozinha', icone:'estoque', abrir:telaEstoqueCozinha},
@@ -489,6 +475,21 @@ function telaHubProducao() {
  tela.innerHTML = cabecalho(ic.estoque, [['Produção']]) + `<div class="grade sub" id="grade">${producaoTelas.map((t, i) => `<a class="cartao" href="#producao/${t.slug}" style="${estiloBloco(i)}" data-n="${esc(norm(t.nome))}"><span class="cartao-nome">${esc(t.nome)}</span>${ic[t.icone] ?? ic.cubo}</a>`).join('')}</div><p class="vazio" id="vazio" hidden>Nenhuma opção com esse nome.</p>`;
  definirBusca('Procurando algo?', q => { let n = 0; for (const c of tela.querySelectorAll('.cartao')) { const ok = c.dataset.n.includes(norm(q.trim())); c.hidden = !ok; n += ok; } el('vazio').hidden = n > 0; });
 }
+// Novas telas no hub da Produção e aviso de alertas ao abrir o módulo (uma vez por conjunto de alertas/dia).
+// (Este bloco fica DEPOIS da declaração de producaoTelas e de telaHubProducao: antes ele rodava
+// antes da declaração e o módulo inteiro caía com "Cannot access 'producaoTelas' before initialization".)
+producaoTelas.push(
+ {slug:'painel-producao', nome:'Painel da produção', icone:'financeiro', abrir:telaPainelProducao},
+ {slug:'alertas-config', nome:'Alertas configuráveis', icone:'config', abrir:telaAlertasProd},
+ {slug:'xml-producao', nome:'XML não fiscal', icone:'notas', abrir:telaXmlProducao},
+ {slug:'estoque-industrializados', nome:'Industrializados', icone:'estoque', abrir:telaEstoqueIndustrializados},
+ {slug:'cubas-peso', nome:'Pesagem de cubas', icone:'balanca', abrir:telaCubasPeso}
+);
+const telaHubProducaoOriginal = telaHubProducao;
+telaHubProducao = function() {
+ telaHubProducaoOriginal();
+ try { const a = alertasProdAtivos(); if (a.length) { const chave = '2kstore.cfg.producao', cfgp = armazem.ler(chave, {}), ass = hoje() + ':' + a.map(x => x.produto.id).join(','); if (cfgp.alertaAss !== ass) { armazem.gravar(chave, {...cfgp, alertaAss:ass}); aviso(`Produção: ${a.length} alerta(s) ativo(s) — ${a[0].produto.descricao}${a.length > 1 ? ' e outros' : ''}. Veja em Produção › Painel da produção.`); } } } catch (e) {}
+};
 function telaProducao(slug) {
  const t = producaoTelas.find(x => x.slug === slug); if (!t) return telaHubProducao();
  t.abrir();
